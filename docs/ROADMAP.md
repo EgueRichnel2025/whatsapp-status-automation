@@ -114,3 +114,15 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 Backlog → Ready → In progress → Review → Testing → Done
 
 Every task should have an observable acceptance criterion. Keep commits small and descriptive; do not mark a feature Done until it has been tested.
+
+
+## Latest implementation status — 2026-12-10
+
+- PostgreSQL 18.7 is installed locally.
+- Migration 0001 was applied successfully to whatsapp_status_dev: 13 tables, all 13 with RLS enabled and forced, and 16 policies.
+- The rollback-only tenant integration test passed: row visibility, cross-tenant insert rejection, composite tenant foreign-key rejection, and duplicate idempotency-key rejection.
+- Backend foundation has started in the independent backend/ stack: FastAPI, Uvicorn, Psycopg 3, dependency lock, liveness/readiness endpoints, and automated tests.
+- Backend automated checks currently pass. The actual API-to-PostgreSQL readiness check still requires creation of the restricted local login and configuration of backend/.env.
+- Authentication, trusted tenant membership resolution, business CRUD routes, scheduling workers, and provider integration are not implemented. The WhatsApp policy/legal gate remains open.
+
+**Current phase:** Phase 3 — backend foundation, initial infrastructure slice.

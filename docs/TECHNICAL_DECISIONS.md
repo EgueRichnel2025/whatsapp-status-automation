@@ -61,3 +61,19 @@ For each technical claim, record the source, date checked, test environment, exa
 **Context:** Application-only tenant filtering is too easy to omit in a query.<br>
 **Decision:** Enable and force RLS on tenant-owned tables. Set transaction-local user and tenant context only after server-side membership verification.<br>
 **Consequences:** Tenant provisioning and cross-tenant background workers require separate, narrowly scoped privileged paths. The general API role must not own tables or bypass RLS.
+
+### DEC-007 — Use FastAPI and Psycopg for the product API
+
+**Status:** Accepted for the first backend implementation
+
+**Context:** The product API is a separate deployable stack. It needs typed HTTP request/response contracts, PostgreSQL access, health checks, and an implementation path that does not couple business rules to a WhatsApp provider.
+
+**Decision:** Implement the API in Python 3.14 with FastAPI, Uvicorn, and Psycopg 3 connection pooling. Keep the existing SQL migration as the schema source of truth; do not create tables automatically during API startup. Use synchronous database endpoints with the Psycopg connection pool initially; FastAPI runs normal path operations in its worker threadpool. Add async handlers only where the called I/O library is genuinely awaitable.
+
+**Consequences:**
+- The backend lives in its own `backend/` directory, with its own environment, dependency lock, tests, and deployment configuration.
+- PostgreSQL is accessed with a restricted login role that inherits the non-login `whatsapp_app` role.
+- The API login must not own tables, be a superuser, or have `BYPASSRLS`.
+- Tenant context will be set transaction-locally only after authentication and membership checks are implemented.
+- The first implementation slice provides liveness/readiness endpoints only. No business route may be added before authentication and tenant context are enforced.
+- FastAPI, Psycopg, and Uvicorn versions are pinned through the backend lockfile after local tests pass.

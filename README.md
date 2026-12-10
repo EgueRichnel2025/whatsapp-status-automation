@@ -57,3 +57,10 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 ## Current next step
 
 **Phase 2 — architecture and data model:** review the provider-neutral contracts and PostgreSQL migration. The WhatsApp policy/legal gate remains open; no real customer account may be connected until it is resolved.
+
+
+## Backend API scaffold
+
+The first independently deployable service lives in `backend/`. The implementation uses Python 3.14, FastAPI, Uvicorn, and Psycopg 3. Dependency versions are resolved into `backend/uv.lock`. The API starts with liveness and readiness probes only. Business endpoints remain deliberately absent until bearer-token verification and server-side tenant membership resolution are implemented.
+
+See `backend/README.md` and DEC-007 in `docs/TECHNICAL_DECISIONS.md`.
