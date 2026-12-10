@@ -14,11 +14,11 @@ FastAPI is used as the API framework, while PostgreSQL remains the source of tru
 
 ## Local setup
 
-From the repository root, create a restricted local login and a private backend/.env file:
+From the repository root, create a restricted local login and a private environment file outside the external project disk:
 
     bash database/scripts/setup-local-api-login.sh
 
-The script generates a random password, provisions whatsapp_api as a member of the non-login whatsapp_app role, and writes backend/.env with permissions 600. It refuses to overwrite an existing .env file.
+The script generates a random password, provisions whatsapp_api as a member of the non-login whatsapp_app role, and writes the environment file to ${XDG_CONFIG_HOME:-$HOME/.config}/whatsapp-status-automation/backend.env with permissions 600. It refuses to overwrite an existing environment file.
 
 Then from this directory:
 
@@ -30,11 +30,9 @@ Run checks:
     uv run ruff check .
     uv run ruff format --check .
 
-The environment variable prevents unrelated globally installed pytest plugins from loading into this isolated project.
+Run the API (from backend/):
 
-Run the API:
-
-    uv run uvicorn --env-file .env whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000
+    uv run uvicorn --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/whatsapp-status-automation/backend.env" whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000
 
 Health endpoints:
 
@@ -43,7 +41,7 @@ Health endpoints:
 
 ## Security boundary
 
-This first slice deliberately exposes no business CRUD endpoints and no fake authentication. Product routes must not be added until bearer-token verification and trusted tenant membership resolution are wired. Every request that touches tenant-owned data must set app.user_id and app.tenant_id transaction-locally after server-side authorization.
+The first slice deliberately exposes no business CRUD endpoints and no fake authentication. Product routes must not be added until bearer-token verification and trusted tenant membership resolution are wired. Every request that touches tenant-owned data must set app.user_id and app.tenant_id transaction-locally after server-side authorization.
 
 The normal API database identity must be a login member of the non-login whatsapp_app role; it must not own tables, be a superuser, or have BYPASSRLS. Use a separate migration administrator for schema changes.
 

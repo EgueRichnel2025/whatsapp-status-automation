@@ -4,7 +4,7 @@ A multi-tenant platform that helps businesses plan, schedule, and manage WhatsAp
 
 The initial target users are restaurants, retailers, and small businesses that repeatedly publish menus, products, promotions, and announcements.
 
-> **Project status:** architecture and feasibility review. No WhatsApp publishing provider has been selected; live customer integration remains blocked pending the policy/legal gate.
+> **Project status:** Phase 3 — backend foundation in progress. Live WhatsApp publishing remains blocked pending the policy/legal gate; the API currently exposes health endpoints only.
 
 ## Product goals
 
@@ -42,8 +42,10 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 - `docs/PROVIDER_ADAPTER_CONTRACT.md` — provider-neutral WhatsApp connector interface.
 - `docs/CONTRACT_ACCEPTANCE_TESTS.md` — contract and security acceptance tests.
 - `docs/DATA_MODEL.md` — entities, relationships, lifecycle rules, and tenant isolation.
+- `docs/ENGINEERING_LOG.md` — dated implementation evidence, failures, fixes, and known limitations.
 - `contracts/` — versioned API and event contracts.
-- `database/` — PostgreSQL migration and database operating notes.
+- `database/` — PostgreSQL migration and local database scripts.
+- `backend/` — independently configured FastAPI product API service.
 
 ## Working principles
 
@@ -51,16 +53,9 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 - Keep tenant data and credentials isolated.
 - Never store WhatsApp session secrets in source control.
 - Make scheduled jobs idempotent and observable.
-- Document tests, failures, fixes, and decisions.
+- Document tests, failures, fixes, decisions, and limitations.
 - Prefer small, reviewable commits.
 
 ## Current next step
 
-**Phase 2 — architecture and data model:** review the provider-neutral contracts and PostgreSQL migration. The WhatsApp policy/legal gate remains open; no real customer account may be connected until it is resolved.
-
-
-## Backend API scaffold
-
-The first independently deployable service lives in `backend/`. The implementation uses Python 3.14, FastAPI, Uvicorn, and Psycopg 3. Dependency versions are resolved into `backend/uv.lock`. The API starts with liveness and readiness probes only. Business endpoints remain deliberately absent until bearer-token verification and server-side tenant membership resolution are implemented.
-
-See `backend/README.md` and DEC-007 in `docs/TECHNICAL_DECISIONS.md`.
+**Phase 3 — backend foundation:** implement authentication and trusted tenant membership resolution before exposing any business-data endpoints. Connect the restricted API database login and preserve transaction-local RLS context. Provider integration remains a separate gated workstream.
