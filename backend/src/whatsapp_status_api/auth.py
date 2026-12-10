@@ -74,6 +74,10 @@ class JWTVerifier:
             raise IdentityProviderUnavailable from exc
         except PyJWKClientError as exc:
             raise InvalidAccessToken from exc
+        except jwt.PyJWTError as exc:
+            # PyJWKClient parses the unverified JWT header to read its kid.
+            # Malformed compact tokens fail here before signature verification.
+            raise InvalidAccessToken from exc
 
         try:
             claims = jwt.decode(

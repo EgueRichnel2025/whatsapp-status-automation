@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from jwt import PyJWKClient
 from jwt.exceptions import PyJWKClientConnectionError
 
 from whatsapp_status_api.auth import (
@@ -70,6 +71,18 @@ def test_verifies_access_token_and_uses_issuer_subject_pair(signing_key) -> None
     assert identity.issuer == ISSUER
     assert identity.email == "owner@example.test"
     assert identity.display_name == "Business Owner"
+
+
+def test_rejects_malformed_compact_token_as_invalid_access_token() -> None:
+    verifier = JWTVerifier(
+        issuer=ISSUER,
+        audience=AUDIENCE,
+        jwks_url="https://identity.example.test/.well-known/jwks.json",
+        jwks_client=PyJWKClient("https://identity.example.test/.well-known/jwks.json"),
+    )
+
+    with pytest.raises(InvalidAccessToken):
+        verifier.verify("deliberately.invalid.token")
 
 
 def test_verifies_supabase_es256_access_token_without_optional_email_verified_claim() -> None:
