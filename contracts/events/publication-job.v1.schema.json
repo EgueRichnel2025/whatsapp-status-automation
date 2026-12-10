@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/contracts/events/publication-job.v1.schema.json",
+  "title": "Publication job ready event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "job_id",
+    "tenant_id",
+    "schedule_id",
+    "publication_id",
+    "connection_id",
+    "content_id",
+    "scheduled_for",
+    "idempotency_key",
+    "correlation_id",
+    "attempt"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "const": "publication.job.ready" },
+    "event_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "schedule_id": { "type": "string", "format": "uuid" },
+    "publication_id": { "type": "string", "format": "uuid" },
+    "connection_id": { "type": "string", "format": "uuid" },
+    "content_id": { "type": "string", "format": "uuid" },
+    "scheduled_for": { "type": "string", "format": "date-time" },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "attempt": { "type": "integer", "minimum": 1 }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/contracts/events/publication-result.v1.schema.json",
+  "title": "Publication result recorded event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "tenant_id",
+    "job_id",
+    "publication_id",
+    "correlation_id",
+    "provider",
+    "state",
+    "confirmation_level",
+    "retryable"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "const": "publication.result.recorded" },
+    "event_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "tenant_id": { "type": "string", "format": "uuid" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "publication_id": { "type": "string", "format": "uuid" },
+    "correlation_id": { "type": "string", "format": "uuid" },
+    "provider": { "type": "string", "minLength": 1 },
+    "provider_operation_id": { "type": ["string", "null"] },
+    "state": { "enum": ["accepted", "published", "failed", "unknown"] },
+    "confirmation_level": { "enum": ["none", "provider_ack", "confirmed"] },
+    "retryable": { "type": "boolean" },
+    "error_code": { "type": ["string", "null"] },
+    "safe_error_message": { "type": ["string", "null"], "maxLength": 500 }
+  }
+}
