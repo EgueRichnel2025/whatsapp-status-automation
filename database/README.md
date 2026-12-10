@@ -1,0 +1,54 @@
+# Database
+
+PostgreSQL is the durable source of truth for the product API, schedules and publication outcomes.
+
+## Initial migration
+
+The migration targets PostgreSQL 13+ and is designed for a fresh development database:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/0001_initial_schema.sql
+```
+
+Do not apply it to a database containing application data. Back up any non-disposable database before migrations. Shared environments must use forward-only numbered migrations.
+
+## Tenant context
+
+After authenticating a user and verifying their membership in the selected business, the API must set the identity context inside every database transaction:
+
+```sql
+BEGIN;
+SET LOCAL app.user_id = 'verified-user-uuid';
+SET LOCAL app.tenant_id = 'verified-tenant-uuid';
+-- tenant-scoped queries and writes
+COMMIT;
+```
+
+Use transaction-local settings, not connection-wide `SET`, because pooled connections are reused. Never take the values from an untrusted request without server-side verification.
+
+The `users` table is global identity data. All business-owned tables are protected by forced Row-Level Security. The application runtime role must not own tables and must not have `BYPASSRLS`.
+
+## Provisioning and background workers
+
+Creating the first tenant and its owner membership is a privileged onboarding operation: the tenant does not yet exist to be selected as the current RLS tenant. Implement this through a narrowly scoped provisioning service/function with authorization checks; do not weaken ordinary tenant RLS policies to make onboarding convenient.
+
+Queue and outbox workers need to claim work across tenants. Give them a separate, tightly controlled database role or narrowly scoped database functions. Do not grant the general API runtime role cross-tenant access or unrestricted `BYPASSRLS`.
+
+## What this migration deliberately does not do
+
+- It does not create database roles or passwords. Provision those through environment-specific infrastructure.
+- It does not create buckets or object-storage credentials.
+- It does not store WhatsApp session files, access tokens, QR codes, or provider passwords.
+- It does not enable a live WhatsApp provider. The mock provider remains the safe default until the policy/legal gate is resolved.
+
+## Development checks
+
+After PostgreSQL access is available, verify:
+
+1. Migration applies cleanly to an empty database.
+2. A user in tenant A cannot select tenant B rows after setting tenant A context.
+3. Cross-tenant foreign-key combinations are rejected even when IDs are known.
+4. Reusing a tenant idempotency key cannot create another publication.
+5. Two workers cannot hold the same unexpired job lease.
+6. A publication snapshot remains unchanged after its source content is edited.
+7. The normal API role cannot bypass RLS.
