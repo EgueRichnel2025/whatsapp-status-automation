@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from jwt.exceptions import PyJWKClientConnectionError
 
 from whatsapp_status_api.auth import (
@@ -70,6 +70,38 @@ def test_verifies_access_token_and_uses_issuer_subject_pair(signing_key) -> None
     assert identity.issuer == ISSUER
     assert identity.email == "owner@example.test"
     assert identity.display_name == "Business Owner"
+
+
+def test_verifies_supabase_es256_access_token_without_optional_email_verified_claim() -> None:
+    issuer = "https://example-project-ref.supabase.co/auth/v1"
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    verifier = JWTVerifier(
+        issuer=issuer,
+        audience="authenticated",
+        jwks_url=f"{issuer}/.well-known/jwks.json",
+        jwks_client=FakeJwksClient(private_key.public_key()),
+    )
+    now = datetime.now(UTC)
+    token = jwt.encode(
+        {
+            "iss": issuer,
+            "aud": "authenticated",
+            "sub": "123e4567-e89b-12d3-a456-426614174000",
+            "email": "owner@example.test",
+            "role": "authenticated",
+            "iat": now,
+            "exp": now + timedelta(minutes=5),
+        },
+        private_key,
+        algorithm="ES256",
+        headers={"kid": "supabase-es256-key"},
+    )
+
+    identity = verifier.verify(token)
+
+    assert identity.auth_subject == (f"{issuer}|123e4567-e89b-12d3-a456-426614174000")
+    assert identity.issuer == issuer
+    assert identity.email == "owner@example.test"
 
 
 @pytest.mark.parametrize(
