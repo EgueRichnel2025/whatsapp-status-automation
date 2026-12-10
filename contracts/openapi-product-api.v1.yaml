@@ -8,6 +8,54 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /v1/me:
+    get:
+      operationId: getCurrentUser
+      summary: Get the authenticated user profile
+      responses:
+        '200':
+          description: Authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /v1/tenants:
+    get:
+      operationId: listMyTenants
+      summary: List businesses where the authenticated user is an active member
+      responses:
+        '200':
+          description: Active business memberships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tenant'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: createTenant
+      summary: Create a business and make the current user its owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantCreate'
+      responses:
+        '201':
+          description: Business created with an active owner membership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tenant'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Business slug is already in use }
+        '422': { description: Invalid business details }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /v1/media/uploads:
     post:
       operationId: createMediaUpload
@@ -196,7 +244,37 @@ components:
   responses:
     NotFound:
       description: Resource not found in current tenant scope
+    Unauthorized:
+      description: A valid bearer access token is required
+    ServiceUnavailable:
+      description: Authentication provider or database is temporarily unavailable
   schemas:
+    CurrentUser:
+      type: object
+      required: [user_id, email, status]
+      properties:
+        user_id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        display_name: { type: [string, 'null'] }
+        status: { enum: [active] }
+    TenantCreate:
+      type: object
+      additionalProperties: false
+      required: [slug, name]
+      properties:
+        slug: { type: string, minLength: 3, maxLength: 63, pattern: '^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$' }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        timezone: { type: string, default: 'Africa/Porto-Novo', description: IANA timezone }
+    Tenant:
+      type: object
+      required: [tenant_id, slug, name, timezone, role, status]
+      properties:
+        tenant_id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        timezone: { type: string }
+        role: { enum: [owner, admin, editor, viewer] }
+        status: { enum: [active] }
     ContentInput:
       type: object
       required: [text]

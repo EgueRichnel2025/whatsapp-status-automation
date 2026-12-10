@@ -48,3 +48,17 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - No scheduler, media storage adapter, worker, or WhatsApp provider publishing implementation is active.
 - The RLS tests validate isolation under trusted transaction-local tenant context; they do not protect against a fully compromised application database credential that can issue arbitrary SQL and forge its own custom session settings. The API must set tenant context only after verifying identity and membership server-side, and SQL must remain parameterized.
 - Live WhatsApp integration remains blocked pending the documented policy/legal gate.
+
+
+## 2026-12-10 — OIDC authentication and tenant onboarding slice
+
+- Added PyJWT 2.15.1 with cryptography support to the backend lock. JWT verification obtains public keys from the configured JWKS URL and validates an explicit RS256/ES256 allowlist, exact issuer, audience, expiration, issued-at, subject, and optional not-before claims. Tokens over 16 KiB are rejected. Explicit `email_verified: false` is rejected.
+- Stable local identity is `issuer|subject`; email is mutable profile data and is not used as an identity key.
+- Added `GET /v1/me` with server-side identity synchronization, plus `GET /v1/tenants` and `POST /v1/tenants` for listing and creating businesses. No route accepts a client-supplied tenant ID as authorization.
+- Added migration `0002_authentication_and_tenant_provisioning.sql`: user RLS can see the currently authenticated subject; profile insertion/update is subject-bound; column-level grants prevent the application role from changing auth_subject, user status or identifiers; a SECURITY DEFINER function atomically creates a tenant and its initial active owner membership after checking the same user ID + auth subject.
+- Added `schema_migrations` ledger and local application script; the migration itself is written but has not yet been applied to the local database.
+- Added JWT tests for valid RSA token, bad issuer, bad audience, expiry, invalid/missing claims, unverified email, wrong signing key, disallowed HS256 and JWKS outage classification. Tenant-input tests cover slug, name, timezone and unexpected fields.
+- Current backend test suite: 28 passed. Ruff lint and format checks pass. Two dependency deprecation warnings remain from FastAPI telemetry / Starlette TestClient.
+- Identity provider selection remains open. The private environment file has no AUTH_ISSUER/AUTH_AUDIENCE/AUTH_JWKS_URL values yet. Protected routes therefore fail closed with 503 until a provider is selected and configured.
+- The API has not yet been tested end-to-end with a real OIDC access token. Migration 0002 and the extended tenant-provisioning SQL tests are still pending local administrator execution.
+- Important boundary: PostgreSQL custom transaction-local context is trusted application context, not cryptographic proof against a fully compromised API database credential. JWT validation and membership checks must happen before setting it; SQL must remain parameterized.

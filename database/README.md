@@ -67,3 +67,22 @@ The helper script is intentionally restricted to the disposable local database `
 The integration test runs queries as `whatsapp_app` after setting transaction-local tenant and user context. It checks visibility across users, tenants, memberships, WhatsApp connections, content, and publications. It also checks that cross-tenant inserts are blocked, composite tenant foreign keys reject mixed-tenant references, and a tenant-scoped idempotency key cannot be reused. All test fixtures are rolled back; only the local role/grants remain.
 
 The test helper requires an interactive local terminal because Desktop Commander blocks administrator commands such as `sudo`. The normal product API role must remain non-superuser and must not have `BYPASSRLS`.
+
+
+## Migration 0002 — OIDC identity and tenant onboarding
+
+Apply migrations in order. Migration 0002 adds the OIDC subject context, scoped user profile write policies, a migration ledger, and a SECURITY DEFINER function that creates a tenant with its first owner membership atomically:
+
+```bash
+bash database/scripts/apply-local-migration-0002.sh
+```
+
+The helper is restricted to the disposable local database `whatsapp_status_dev` and runs PostgreSQL as the local administrator. It records applied versions in `schema_migrations` and does not reapply 0002 if its ledger entry is present.
+
+After applying 0002, run the rollback-only integration tests:
+
+```bash
+bash database/scripts/test-local-db.sh
+```
+
+The tests cover tenant row visibility, cross-tenant writes and foreign keys, idempotency, subject-bound user profile updates, prevention of OIDC subject changes, atomic initial-owner creation, and rejection of a mismatched user/subject context.

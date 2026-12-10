@@ -4,7 +4,7 @@ A multi-tenant platform that helps businesses plan, schedule, and manage WhatsAp
 
 The initial target users are restaurants, retailers, and small businesses that repeatedly publish menus, products, promotions, and announcements.
 
-> **Project status:** Phase 3 — backend foundation in progress. Live WhatsApp publishing remains blocked pending the policy/legal gate; the API currently exposes health endpoints only.
+> **Project status:** Phase 3 — backend foundation. PostgreSQL and tenant-isolation tests are operational. The API now has OIDC/JWKS authentication scaffolding and tenant onboarding routes; an identity provider still needs to be selected and configured. Live WhatsApp publishing remains blocked pending the policy/legal gate.
 
 ## Product goals
 
@@ -42,9 +42,10 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 - `docs/PROVIDER_ADAPTER_CONTRACT.md` — provider-neutral WhatsApp connector interface.
 - `docs/CONTRACT_ACCEPTANCE_TESTS.md` — contract and security acceptance tests.
 - `docs/DATA_MODEL.md` — entities, relationships, lifecycle rules, and tenant isolation.
+- `docs/AUTHENTICATION.md` — OIDC/JWKS verification and tenant onboarding.
 - `docs/ENGINEERING_LOG.md` — dated implementation evidence, failures, fixes, and known limitations.
 - `contracts/` — versioned API and event contracts.
-- `database/` — PostgreSQL migration and local database scripts.
+- `database/` — PostgreSQL migrations and local database scripts.
 - `backend/` — independently configured FastAPI product API service.
 
 ## Working principles
@@ -58,4 +59,4 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 
 ## Current next step
 
-**Phase 3 — backend foundation:** implement authentication and trusted tenant membership resolution before exposing any business-data endpoints. Connect the restricted API database login and preserve transaction-local RLS context. Provider integration remains a separate gated workstream.
+**Phase 3 — backend foundation:** select an OIDC identity provider, configure its issuer/audience/JWKS values in the private environment file, apply migration 0002, and validate the real authenticated user + tenant onboarding flow. After that, implement tenant-scoped content and schedule routes.

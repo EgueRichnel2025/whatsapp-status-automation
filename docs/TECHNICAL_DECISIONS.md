@@ -77,3 +77,19 @@ For each technical claim, record the source, date checked, test environment, exa
 - Tenant context will be set transaction-locally only after authentication and membership checks are implemented.
 - The first implementation slice provides liveness/readiness endpoints only. No business route may be added before authentication and tenant context are enforced.
 - FastAPI, Psycopg, and Uvicorn versions are pinned through the backend lockfile after local tests pass.
+
+### DEC-008 — Use provider-neutral OIDC JWT verification for API authentication
+
+**Status:** Accepted as the authentication interface; identity provider selection remains open.
+
+**Context:** The API needs verifiable user identity without storing customer passwords or coupling business logic to a specific identity vendor. The existing users table stores an external subject, not credentials.
+
+**Decision:** Verify bearer access tokens using the provider's JWKS endpoint. Pin the exact issuer and API audience in private configuration; require expiry, issued-at, issuer, audience and subject claims; allow only RS256 or ES256; use the issuer+subject pair as the stable local identity. Email is profile data, not the authentication key. Explicitly unverified email claims are rejected.
+
+**Consequences:**
+- No mock authentication or local bypass is enabled.
+- No identity provider has been selected yet. Protected endpoints fail closed until OIDC settings are configured.
+- The API never accepts a client-supplied tenant ID as proof of membership.
+- User profile synchronization is constrained by RLS and column-level PostgreSQL grants.
+- Tenant onboarding uses a narrow database function to atomically create the tenant and first owner membership.
+- A compromised API database credential can forge custom PostgreSQL session settings; token verification, parameterized SQL, narrow application dependencies and secret protection remain part of the trusted computing boundary.

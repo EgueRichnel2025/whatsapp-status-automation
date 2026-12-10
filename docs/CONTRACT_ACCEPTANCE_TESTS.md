@@ -59,3 +59,22 @@ These tests are release gates for the service contracts. They can initially run 
 ## Gate
 
 No real customer account is eligible for pilot until the WhatsApp policy/legal gate in Phase 1 is resolved, even if all mock contract tests pass.
+
+
+## Authentication and tenant onboarding
+
+- [ ] Missing bearer token returns 401 with the stable error envelope.
+- [ ] Missing OIDC configuration fails closed with 503; no development bypass exists.
+- [ ] Invalid signature, wrong issuer, wrong audience, expired token, missing required claims and unsupported signing algorithm are rejected.
+- [ ] JWKS network outage is distinguishable from an invalid user token and returns a retryable 503.
+- [ ] Identity is keyed by issuer + subject; changing the email claim does not create a new user.
+- [ ] Explicitly unverified email claims are rejected.
+- [ ] Disabled local users cannot access protected API routes.
+- [ ] The API role can insert/update only the permitted profile columns; it cannot change auth_subject, user status or user identifiers.
+- [ ] User profile synchronization works with RLS enabled and forced.
+- [ ] Tenant creation atomically creates the tenant and exactly one active owner membership.
+- [ ] A mismatched app.user_id and app.auth_subject context cannot create a tenant.
+- [ ] Tenant listing returns only active memberships belonging to the authenticated user.
+- [ ] A client-supplied tenant ID never substitutes for the server-side membership check.
+
+**Current implementation note:** JWT verification and request-schema unit tests exist. Migration 0002 and its extended PostgreSQL tests must be applied/run locally before the endpoints can be considered database-integrated. A real identity-provider token test is also pending provider selection and configuration.

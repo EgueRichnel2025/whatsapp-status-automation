@@ -126,3 +126,21 @@ Every task should have an observable acceptance criterion. Keep commits small an
 - Authentication, trusted tenant membership resolution, business CRUD routes, scheduling workers, and provider integration are not implemented. The WhatsApp policy/legal gate remains open.
 
 **Current phase:** Phase 3 — backend foundation, initial infrastructure slice.
+
+
+## Phase 3 — Backend foundation (current)
+
+**Implemented locally**
+- Python 3.14 / FastAPI / Uvicorn / Psycopg service with a dependency lock.
+- PostgreSQL 18.7 migration 0001 and rollback-only tenant-isolation tests.
+- Restricted API database login with no SUPERUSER or BYPASSRLS privileges.
+- OIDC/JWKS JWT verifier scaffold (RS256/ES256 allowlist, issuer, audience, expiry and subject validation).
+- `GET /v1/me`, `GET /v1/tenants`, and `POST /v1/tenants` implementation.
+- Migration 0002 written for identity RLS policies, column-level profile grants, migration ledger and atomic tenant/owner provisioning.
+- Backend unit tests pass; real identity-provider configuration and migration 0002 application remain pending.
+
+**Exit criteria still outstanding**
+- Choose and configure an OIDC identity provider.
+- Apply migration 0002 and pass the extended PostgreSQL integration tests.
+- Exercise a real signed access token against `/v1/me` and tenant onboarding.
+- Add a tenant-scoped database dependency before exposing content, media or schedule CRUD.
