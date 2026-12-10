@@ -112,3 +112,12 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Ajustement de la taille verticale des champs, du bouton, des espacements et de la carte pour retrouver les proportions de la capture. Le panneau reste centré et sans débordement horizontal.
 - Vérification visuelle Firefox : bureau 1440 × 874, panneau 430 × 506 ; fenêtre étroite capturée à 500 × 758 (limite minimale de taille de fenêtre Firefox), panneau de connexion 380 × 458 et panneau d'inscription 380 × 488. Les deux modes affichent respectivement 2 et 3 champs et aucun débordement horizontal n'a été détecté.
 - Validation technique : `npm run build` réussi, `npm run lint` réussi avec 0 avertissement et 0 erreur, `git diff --check` réussi. Ces vérifications couvrent le rendu et la compilation ; elles ne remplacent pas un test de connexion avec un compte Supabase réel.
+
+## 2026-12-10 — Lisibilité du formulaire de connexion
+
+- Retour utilisateur : texte saisi, placeholders et textes secondaires trop petits et peu visibles sur le panneau paysage.
+- Taille effective vérifiée dans Firefox : saisie et placeholders à 16 px (blanc), texte d'introduction à 13–15 px, case de mémorisation à 14 px, lien d'inscription/connexion à 13–14 px et bouton à 16 px.
+- Renforcement du contraste : panneau en verre dépoli avec fond sombre translucide (`rgba(12,24,17,.62)`), champs avec fond sombre translucide, contour clair et curseur blanc. Le texte saisi est blanc.
+- Test navigateur avec valeur d'exemple saisie dans les champs : couleur de texte calculée `rgb(255,255,255)`, placeholder `rgba(255,255,255,.98)`, taille 16 px. Le contenu saisi est lisible sur la capture Firefox.
+- Vérification des modes connexion et inscription sur desktop et viewport étroit : panneau d'inscription 552 px (desktop) / 512 px (étroit), pas de débordement horizontal.
+- `npm run build`, `npm run lint` (0 warning, 0 error) et `git diff --check` réussis. Aucun identifiant réel n'a été saisi et aucun test d'authentification serveur n'a été déclenché.
