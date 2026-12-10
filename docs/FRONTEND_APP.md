@@ -8,6 +8,10 @@ The product should behave like an application, not merely a page that customers 
 
 A PWA is not the same as an application distributed through Google Play or the Apple App Store. Native packaging is a later distribution step, not a claim about the current build.
 
+## Visual direction
+
+The client uses an editorial workbench language rather than a generic SaaS dashboard template: warm paper background, ink-black navigation, vermilion as a focused signal color, display typography with a restrained serif/sans contrast, thin rules, square geometry, and a real 9:16 sample composition. No remote font dependency, gradients, soft pastel feature cards, or decorative rounded-card grid. The visual sample is explicitly marked as fictitious; it does not imply that content publishing is already implemented.
+
 ## First client scope
 
 - Supabase Auth registration, email confirmation, sign-in, session persistence, and sign-out.

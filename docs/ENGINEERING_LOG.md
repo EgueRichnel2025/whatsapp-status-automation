@@ -90,3 +90,15 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Fixed the JWKS key-lookup boundary to map malformed PyJWT inputs to `InvalidAccessToken`; added a real-PyJWKClient regression test. Backend tests now report 30 passed; Ruff check and format check pass.
 - Repeated HTTP verification after restarting FastAPI: direct `/v1/me` and the Vite-proxied `/api/v1/me` both return HTTP 401 with `INVALID_ACCESS_TOKEN` for a malformed bearer token. Health and readiness endpoints return HTTP 200.
 - Real Supabase user signup and email confirmation remain unverified. Before the test, allowlist `http://127.0.0.1:5173/**` and `http://127.0.0.1:4173/**` in Supabase Auth URL Configuration, then use a dedicated test email account.
+
+
+## 2026-12-10 — Interface art direction revision
+
+- User feedback: the first PWA screen looked too much like a generic AI-generated SaaS template. The feedback was about the visual identity, not the underlying product flow.
+- Removed the remote Google Fonts imports; the frontend no longer depends on an external font request to render its identity.
+- Replaced the forest-green gradient hero, rounded checkmark logo, pastel card grid and pill tabs with an editorial workbench language: warm paper background, ink-black rail, vermilion accent, serif display headline, monospaced metadata and thin dividers.
+- Reworked the sign-in screen around a clearly labelled fictitious 9:16 restaurant-status composition, so the product demonstrates its actual use case rather than listing generic benefits.
+- Reworked the dashboard navigation and upcoming modules as a numbered list with honest availability labels instead of generic feature cards. WhatsApp connection is still visibly marked as unavailable pending the provider/legal gate.
+- Updated French interface copy to a consistent formal register.
+- Visual inspection completed from Firefox screenshots at desktop (1440px) and narrow viewport (500px capture). The page adapts to a stacked layout; the desktop retains its two-column editorial composition.
+- Frontend production build and Oxlint are rerun after the visual pass; install/auth/API behavior remains unchanged.

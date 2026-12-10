@@ -30,6 +30,10 @@ For email-confirmation tests, allow both local app origins in Supabase Auth URL 
 - `http://127.0.0.1:5173/**`
 - `http://127.0.0.1:4173/**`
 
+## Interface direction
+
+The interface has a deliberately editorial identity: warm paper, ink-black navigation, vermilion accents, serif display headlines, monospaced metadata, thin dividers, and an example vertical status composition. It avoids generic gradient hero sections and interchangeable rounded dashboard cards.
+
 ## PWA behavior
 
 The service worker precaches only the app shell and same-origin static assets. It does not cache Supabase requests, auth routes, product API responses, tokens, or private workspace data.
