@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Option 02 — Accueil photo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e9;color:#242820;font:15px/1.5 Arial,Helvetica,sans-serif}
+header{height:70px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9d5ca;background:#fff}
+.brand{font-weight:700;letter-spacing:-.04em}.brand i{font:italic 16px Georgia,serif;color:#b35e3e;margin-left:7px}header a{color:#62675d;text-decoration:none;font-size:12px}
+main{width:min(1180px,calc(100% - 56px));margin:38px auto 60px}
+.hero{height:365px;position:relative;display:flex;align-items:flex-end;padding:31px 36px;background:#a7ad99;overflow:hidden}
+
+.image-placeholder{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,34,23,.34),rgba(18,34,23,.06) 67%),url('assets/status-studio-content-creation.jpeg') center 50%/cover no-repeat}
+
+.hero-copy{position:relative;z-index:2;color:#fff}.hero-copy small{font:700 10px "Courier New",monospace;letter-spacing:.12em}.hero-copy h1{margin:8px 0 0;font:400 clamp(34px,4vw,50px)/1 Georgia,serif;letter-spacing:-.035em}
+.content{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;padding:42px 48px 48px;background:#fff;border:1px solid #e1ddd2;border-top:0}
+aside{padding:12px 0}
+aside .count{font:400 54px/.9 Georgia,serif;color:#b35e3e}
+aside h2{max-width:280px;margin:19px 0 13px;font:400 32px/1.05 Georgia,serif}
+aside p{max-width:310px;color:#71756c;font-size:14px;line-height:1.75}
+.rule{margin-top:34px;padding-top:16px;border-top:1px solid #dedbd2;color:#757a70;font:700 10px "Courier New",monospace;letter-spacing:.08em}
+form{padding-left:48px;border-left:1px solid #e5e1d8}
+.formhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;color:#72776d;font:700 10px "Courier New",monospace;letter-spacing:.08em}
+.formhead b{color:#ad5c3c}
+label{display:block;margin-bottom:21px;color:#41473f;font-size:12px;font-weight:700}
+input{display:block;width:100%;height:50px;margin-top:8px;padding:0 13px;border:1px solid #d9d9d1;background:#fafaf7;font:16px Arial;color:#20251f;outline:none}
+input:focus{border-color:#57745c;box-shadow:0 0 0 2px #57745c22}
+small.help{display:block;margin-top:7px;color:#777c73;font-size:11px;font-weight:400}
+.meta{display:flex;align-items:center;justify-content:space-between;margin:8px 0 21px;padding:15px;background:#f2f3ee;color:#626a5f;font-size:12px}
+.meta strong{display:block;color:#424d40;font:700 10px "Courier New",monospace;letter-spacing:.08em}
+button{height:52px;width:100%;padding:0 18px;border:0;background:#b65f3e;color:#fff;text-align:left;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+button span{font:21px Georgia,serif}
+.note{margin:14px 0 0;color:#85877e;font-size:11px}
+@media(max-width:800px){.content{grid-template-columns:1fr;gap:22px;padding:28px 25px}.content aside{padding:0}.content aside .count{font-size:42px}.content aside h2{max-width:unset;margin:10px 0}.content aside p{max-width:unset;margin-bottom:0}.rule{margin-top:18px}form{padding:23px 0 0;border-left:0;border-top:1px solid #e5e1d8}}
+@media(max-width:500px){main{width:100%;margin:0 auto}.hero{height:auto;min-height:0;padding:0;display:flex;flex-direction:column;align-items:stretch}.image-placeholder{position:relative;inset:auto;height:250px;background-position:68% center}.hero-copy{padding:19px 20px 22px;background:#203a2c}.hero-copy small{font-size:9px}.hero-copy h1{font-size:35px;line-height:1.05;margin-top:7px}.content{padding:25px 20px 32px}header{height:60px;padding:0 18px}}
+</style></head><body>
+<header><div class="brand">STATUS <i>/ STUDIO</i></div><a href="index.html">← Les 3 propositions</a></header>
+<main><section class="hero"><div class="image-placeholder" role="img" aria-label="Un commerçant prépare la photographie de ses produits avec un smartphone sur trépied."></div><div class="hero-copy"><small>VOTRE ENTREPRISE · NOUVEL ESPACE</small><h1>Tout commence ici.</h1></div></section>
+<section class="content"><aside><div class="count">01</div><h2>Créons votre espace de travail.</h2><p>Un nom et un identifiant suffisent pour commencer. Vous pourrez enrichir votre profil ensuite.</p><div class="rule">ÉTAPE 1 SUR 1 · INFORMATIONS DE BASE</div></aside>
+<form><div class="formhead"><span>INFORMATIONS DE L’ESPACE</span><b>REQUIS</b></div><label>Nom de l’entreprise<input placeholder="Ex. La Terrasse"></label><label>Identifiant de l’espace<input placeholder="la-terrasse"><small class="help">Minuscules, chiffres et tirets. Il doit être unique.</small></label><div class="meta"><div><strong>VOTRE FUSEAU HORAIRE</strong>Afrique / Porto-Novo (UTC+1)</div><b>BÉNIN</b></div><button type="button">Créer mon espace <span>→</span></button><p class="note">Vous pourrez inviter vos collaborateurs lorsque cette fonction sera disponible.</p></form></section></main>
+</body></html>

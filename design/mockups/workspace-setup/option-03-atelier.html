@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Option 03 — Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8e8df;color:#1d2820;font:15px/1.5 Arial,Helvetica,sans-serif}
+header{height:72px;padding:0 4vw;display:flex;align-items:center;justify-content:space-between;background:#162c20;color:#fff}
+.brand{font-weight:700;letter-spacing:-.04em}.brand span{margin-left:8px;color:#d5dc8e;font:italic 15px Georgia,serif}header a{color:#e4e7de;text-decoration:none;font-size:12px}
+main{width:min(1220px,calc(100% - 56px));margin:48px auto;display:grid;grid-template-columns:.95fr 1.05fr;background:#f8f8f2;border:1px solid #d2d5c9}
+.left{padding:42px 43px;background:#e3e6dc}
+.number{color:#54745a;font:400 62px/.9 Georgia,serif}
+.left h1{max-width:430px;margin:21px 0 14px;font:400 clamp(37px,4vw,52px)/1.02 Georgia,serif;letter-spacing:-.04em}
+.left p{max-width:390px;color:#697267;font-size:14px;line-height:1.7}
+.photo{position:relative;height:230px;margin-top:32px;background:linear-gradient(130deg,#b8b69d,#71816e);display:grid;place-items:center;color:white}
+.photo:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff88}
+.photo span{position:relative;z-index:1;background:#243c2b77;padding:9px 12px;font:700 10px "Courier New",monospace;letter-spacing:.1em}
+.steps{display:flex;gap:8px;margin-top:27px}.steps i{height:3px;flex:1;background:#c2c8ba}.steps i:first-child{background:#53765a}
+.right{padding:48px clamp(30px,4vw,62px)}
+.topline{display:flex;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #d9ddd3;color:#70796f;font:700 10px "Courier New",monospace;letter-spacing:.09em}
+.topline b{color:#56745b}
+h2{margin:27px 0 9px;font:400 34px/1.08 Georgia,serif;letter-spacing:-.035em}
+.intro{margin:0 0 28px;color:#70776d;font-size:13px;line-height:1.65}
+label{display:block;margin-bottom:19px;color:#414c42;font:700 11px Arial,sans-serif}
+input{width:100%;height:49px;margin-top:8px;padding:0 12px;border:1px solid #d4d9ce;background:#fff;font:15px Arial;color:#20251f;outline:none}
+input:focus{border-color:#54765b;box-shadow:0 0 0 2px #54765b20}
+small.help{display:block;margin-top:6px;color:#7a8278;font-size:11px;font-weight:400}
+.region{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:9px;margin:7px 0 23px;padding:12px 0;border-top:1px solid #d9ddd3;border-bottom:1px solid #d9ddd3}
+.region .icon{color:#66836b;font:24px Georgia,serif}.region strong{display:block;color:#485348;font:700 10px "Courier New",monospace;letter-spacing:.08em}.region small{color:#757e73;font-size:11px}.region b{font:700 10px "Courier New",monospace;color:#57735c}
+button{width:100%;height:51px;padding:0 16px;border:1px solid #26462f;background:#26462f;color:#fff;text-align:left;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}
+button span{font:21px Georgia,serif;color:#d5dc8e}.foot{margin:13px 0 0;color:#80867c;font-size:10px}
+@media(max-width:800px){main{grid-template-columns:1fr;margin:22px auto}.left{padding:29px 26px}.left h1{font-size:40px}.photo{height:170px;margin-top:22px}.right{padding:31px 26px}}
+@media(max-width:500px){header{height:60px;padding:0 18px}main{width:calc(100% - 24px);margin:12px auto}.left{padding:25px 21px}.right{padding:26px 21px}.number{font-size:48px}}
+</style></head><body>
+<header><div class="brand">STATUS <span>/ STUDIO</span></div><a href="index.html">← Comparer les maquettes</a></header>
+<main><section class="left"><div class="number">01</div><h1>Un espace pour votre activité.</h1><p>Nous allons créer l’endroit où vous retrouverez les contenus préparés pour votre entreprise.</p><div class="photo"><span>PHOTO MANUS À INSÉRER</span></div><div class="steps"><i></i><i></i><i></i></div></section>
+<section class="right"><div class="topline"><span>NOUVEL ESPACE</span><b>CONFIGURATION</b></div><h2>Présentez votre activité.</h2><p class="intro">Commencez par les informations qui permettront de reconnaître votre espace.</p>
+<form><label>Nom de l’entreprise<input placeholder="Ex. La Terrasse"></label><label>Identifiant de l’espace<input placeholder="la-terrasse"><small class="help">Un identifiant unique, en minuscules et sans espaces.</small></label><div class="region"><div class="icon">◷</div><div><strong>FUSEAU HORAIRE</strong><small>Afrique / Porto-Novo (UTC+1)</small></div><b>BJ</b></div><button type="button">Valider les informations <span>↗</span></button><p class="foot">Les autres paramètres pourront être définis plus tard.</p></form></section></main>
+</body></html>
