@@ -18,6 +18,24 @@ type InstallPromptEvent = Event & {
 
 type AuthMode = 'signin' | 'signup'
 const TIMEZONE = 'Africa/Porto-Novo'
+const SAVED_EMAIL_KEY = 'status-studio:saved-email'
+
+function readSavedEmail() {
+  try {
+    return window.localStorage.getItem(SAVED_EMAIL_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function saveLoginEmail(value: string, remember: boolean) {
+  try {
+    if (remember && value.trim()) window.localStorage.setItem(SAVED_EMAIL_KEY, value.trim())
+    else window.localStorage.removeItem(SAVED_EMAIL_KEY)
+  } catch {
+    // Storage can be unavailable in private browsing; authentication still works.
+  }
+}
 
 function slugFromName(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -88,8 +106,10 @@ function Brand() {
 function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) => void }) {
   const [mode, setMode] = useState<AuthMode>('signin')
   const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(readSavedEmail)
+  const [rememberEmail, setRememberEmail] = useState(() => Boolean(readSavedEmail()))
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
 
@@ -98,6 +118,7 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
     if (!supabase) return
     setBusy(true)
     setMessage(null)
+    if (mode === 'signin') saveLoginEmail(email, rememberEmail)
     try {
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
@@ -128,63 +149,71 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
   }
 
   return (
-    <main className="auth-shell">
-      <section className="intro-panel">
-        <header className="intro-header"><Brand /><span className="intro-label">OUTIL DE PRÉPARATION · V1</span></header>
-        <div className="intro-content">
-          <span className="eyebrow"><i /> LE COIN DES PUBLICATIONS</span>
-          <h1>Un bon statut,<br /><em>ça se prépare.</em></h1>
-          <p>Vos idées, vos visuels et vos prochains messages réunis dans un seul espace de travail.</p>
-          <div className="editor-preview">
-            <div className="preview-heading"><span>APERÇU / 001</span><span>EXEMPLE DE CRÉATION</span></div>
-            <div className="preview-layout">
-              <div className="story-art">
-                <span className="story-code">LT — 01</span>
-                <span className="story-overline">LA TERRASSE · MENU DU JOUR</span>
-                <strong>FAITES<br /><em>UNE PAUSE.</em></strong>
-                <span className="story-bottom">DU FRAIS, DU BON.<br />À VOTRE RYTHME.</span>
-                <span className="story-price">DÈS 2 500 F</span>
-              </div>
-              <div className="preview-description">
-                <span className="preview-number">01</span>
-                <strong>Un exemple de statut</strong>
-                <p>Format vertical<br />Pensé pour WhatsApp</p>
-                <span className="preview-tag">APERÇU FICTIF</span>
-              </div>
-            </div>
-            <div className="preview-footer"><span>FORMAT 9:16</span><span>PRÉPARATION VISUELLE</span><span>01 / 03</span></div>
-          </div>
-          <div className="intro-notes"><span>IMAGINER</span><b>—</b><span>PRÉPARER</span><b>—</b><span>ORGANISER</span></div>
-        </div>
-        <footer className="intro-footer"><span>Pour les commerces, restaurants et petites équipes.</span><span>BÉNIN / V1</span></footer>
-      </section>
+    <main className="auth-page">
+      <section className="auth-glass" aria-labelledby="auth-title">
+        <header className="auth-heading">
+          <h1 id="auth-title">{mode === 'signin' ? 'Connexion' : 'Créer un compte'}</h1>
+          <p>{mode === 'signin' ? 'Bienvenue. Connectez-vous à votre espace.' : 'Quelques informations pour ouvrir votre espace.'}</p>
+        </header>
 
-      <section className="form-panel">
-        <div className="form-top"><span className="mobile-brand"><Brand /></span><span className="secure"><i /> ACCÈS AU COMPTE</span></div>
-        <div className="auth-card">
-          <span className="eyebrow">VOTRE ESPACE</span>
-          <h2>{mode === 'signin' ? 'Connexion' : 'Créer un compte'}</h2>
-          <p className="form-lead">{mode === 'signin' ? 'Retrouvez vos espaces et vos préparations.' : 'Quelques informations pour ouvrir votre espace.'}</p>
-          <div className="mode-switch" role="tablist" aria-label="Type de formulaire">
-            <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setMessage(null) }}>Connexion</button>
-            <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage(null) }}>Créer un compte</button>
-          </div>
-          <form onSubmit={submit} className="auth-form">
-            {mode === 'signup' && <label>Votre nom<input autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Nom et prénom" maxLength={100} required /></label>}
-            <label>Adresse e-mail<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="vous@entreprise.com" required /></label>
-            <label>Mot de passe<input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="12 caractères minimum" minLength={mode === 'signup' ? 12 : 1} required /></label>
-            {message && <div className={'message ' + message.kind} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</div>}
-            <button className="primary-button" disabled={busy}>{busy ? 'Un instant…' : mode === 'signin' ? 'Me connecter' : 'Créer mon compte'}<span aria-hidden="true">↗</span></button>
-          </form>
-          <div className="privacy-note"><span aria-hidden="true">↳</span><p>Connexion sécurisée. Vos identifiants sont gérés par Supabase Auth ; ils ne sont pas stockés dans notre base métier.</p></div>
-          <div className="install-area"><InstallButton /></div>
+        <form onSubmit={submit} className="glass-form">
+          {mode === 'signup' && (
+            <label className="glass-field">
+              <span className="sr-only">Nom et prénom</span>
+              <input autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Nom et prénom" maxLength={100} required />
+              <span className="glass-field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.6-3.7 3-5.5 7-5.5s6.4 1.8 7 5.5" /></svg>
+              </span>
+            </label>
+          )}
+          <label className="glass-field">
+            <span className="sr-only">Adresse e-mail</span>
+            <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Adresse e-mail" required />
+            <span className="glass-field-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m5 7 7 5.5L19 7" /></svg>
+            </span>
+          </label>
+          <label className="glass-field">
+            <span className="sr-only">Mot de passe</span>
+            <input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Mot de passe" minLength={mode === 'signup' ? 12 : 1} required />
+            <button type="button" className="glass-field-toggle" aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onClick={() => setShowPassword(value => !value)}>
+              {showPassword ? (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.9 7.7 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 3.1-.5" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
+              )}
+            </button>
+          </label>
+          {mode === 'signin' && (
+            <label className="remember-row">
+              <input
+                type="checkbox"
+                checked={rememberEmail}
+                onChange={event => setRememberEmail(event.target.checked)}
+              />
+              <span>Mémoriser mon adresse e-mail</span>
+            </label>
+          )}
+          {message && <div className={'message ' + message.kind} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</div>}
+          <button className="glass-submit" disabled={busy}>
+            {busy ? 'Un instant…' : mode === 'signin' ? 'Se connecter' : 'Créer mon compte'}
+          </button>
+        </form>
+
+        <div className="auth-switchline">
+          <span>{mode === 'signin' ? 'Vous n’avez pas encore de compte ?' : 'Vous avez déjà un compte ?'}</span>
+          <button type="button" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setMessage(null) }}>
+            {mode === 'signin' ? 'Créer un compte' : 'Se connecter'}
+          </button>
         </div>
-        <footer className="form-footer"><span>STATUS / STUDIO</span><span>VERSION DE TRAVAIL · 2026</span></footer>
+        <div className="auth-glass-footer">
+          <span>STATUS / STUDIO</span>
+          <InstallButton />
+        </div>
       </section>
     </main>
   )
 }
-
 function WorkspaceSetup({ session, onCreated, onSignOut }: {
   session: Session
   onCreated: (tenant: Tenant) => void
