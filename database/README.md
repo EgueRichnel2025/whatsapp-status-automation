@@ -52,3 +52,18 @@ After PostgreSQL access is available, verify:
 5. Two workers cannot hold the same unexpired job lease.
 6. A publication snapshot remains unchanged after its source content is edited.
 7. The normal API role cannot bypass RLS.
+
+
+## Local application-role and tenant-isolation test
+
+The migration intentionally does not create login credentials. For local policy tests, provision a non-login role named `whatsapp_app`. It is a database privilege role only; do not use it directly as a production login:
+
+```bash
+bash database/scripts/test-local-db.sh
+```
+
+The helper script is intentionally restricted to the disposable local database `whatsapp_status_dev`. It provisions grants and then runs `database/tests/tenant_isolation.sql` as the PostgreSQL administrator.
+
+The integration test runs queries as `whatsapp_app` after setting transaction-local tenant and user context. It checks visibility across users, tenants, memberships, WhatsApp connections, content, and publications. It also checks that cross-tenant inserts are blocked, composite tenant foreign keys reject mixed-tenant references, and a tenant-scoped idempotency key cannot be reused. All test fixtures are rolled back; only the local role/grants remain.
+
+The test helper requires an interactive local terminal because Desktop Commander blocks administrator commands such as `sudo`. The normal product API role must remain non-superuser and must not have `BYPASSRLS`.
