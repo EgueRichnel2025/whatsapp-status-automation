@@ -29,16 +29,16 @@ Create the API database login and private environment file only if they do not a
 
 The script stores the database URL outside the project volume at `${XDG_CONFIG_HOME:-$HOME/.config}/whatsapp-status-automation/backend.env`, with a private directory (700) and file mode (600). It refuses to overwrite an existing file.
 
-Configure the OIDC values in that private environment file before using protected endpoints:
+Configure the Supabase Auth values in that private environment file before using protected endpoints:
 
-- AUTH_ISSUER: exact issuer value from the identity provider's discovery document.
-- AUTH_AUDIENCE: API audience expected in the access token.
-- AUTH_JWKS_URL: HTTPS JWKS endpoint containing the public signing keys.
+- AUTH_ISSUER: `https://<project-ref>.supabase.co/auth/v1` (exact value of the JWT `iss` claim).
+- AUTH_AUDIENCE: `authenticated` (the expected JWT audience).
+- AUTH_JWKS_URL: `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`.
 - AUTH_CLOCK_SKEW_SECONDS: optional clock tolerance (default 30; maximum 300).
 
-**No identity provider has been selected yet.** Until these values are configured, protected /v1 routes fail closed with 503. Do not insert a mock or hard-coded token into the application.
+This product uses the dedicated Supabase project `qauwpofihzkvsyjlbbdy`. Its current JWT signing key is ECC (P-256), which signs tokens with ES256. The legacy HS256 key remains under Previously used so Supabase can verify older tokens that have not expired; do not revoke it prematurely. The API intentionally accepts only asymmetric RS256 or ES256 tokens and the JWKS endpoint publishes trusted asymmetric public keys. Protected /v1 routes remain closed until the private environment file is configured and the API process is restarted. Do not insert a mock or hard-coded token into the application.
 
-The API accepts asymmetric RS256 or ES256 JWTs only. It validates the signature, exact issuer, audience, expiry and issued-at claims. It uses the issuer+subject pair as the stable identity; email is profile data, not an authentication key. An explicitly unverified email claim is rejected.
+The API validates the JWT signature, exact issuer, audience, expiry and issued-at claims. It uses the issuer+subject pair as the stable identity; email is profile data, not an authentication key. Supabase may omit the optional `email_verified` claim, so the verifier rejects it only when explicitly set to false.
 
 From this directory, install the locked dependencies:
 
