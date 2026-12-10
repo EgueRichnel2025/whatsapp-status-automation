@@ -20,7 +20,7 @@ fi
 echo "Checking PostgreSQL role whatsapp_app..."
 ROLE_EXISTS="$(sudo -u postgres psql -X -d "$DB" -Atqc "SELECT 1 FROM pg_roles WHERE rolname = 'whatsapp_app';")"
 if [[ "$ROLE_EXISTS" != "1" ]]; then
-  echo "The whatsapp_app role is missing. Run database/scripts/test-local-db.sh first." >&2
+  echo "The whatsapp_app role is missing. Run database/scripts/provision-local-app-role.sh first." >&2
   exit 1
 fi
 
@@ -45,6 +45,10 @@ DATABASE_URL=postgresql://whatsapp_api:${DB_PASSWORD}@127.0.0.1:5432/${DB}
 DB_POOL_MIN_SIZE=1
 DB_POOL_MAX_SIZE=5
 APP_ENV=development
+AUTH_ISSUER=
+AUTH_AUDIENCE=
+AUTH_JWKS_URL=
+AUTH_CLOCK_SKEW_SECONDS=30
 EOF
 chmod 600 "$ENV_FILE"
 unset DB_PASSWORD
@@ -57,5 +61,6 @@ fi
 
 echo "Created $ENV_FILE with mode 600."
 echo "The generated database password was not printed."
+echo "Configure AUTH_ISSUER, AUTH_AUDIENCE and AUTH_JWKS_URL for your OIDC identity provider."
 echo "Start the API from backend/ with:"
 echo "  uv run uvicorn --env-file \"$ENV_FILE\" whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000"
