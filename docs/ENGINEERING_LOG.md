@@ -121,3 +121,19 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Test navigateur avec valeur d'exemple saisie dans les champs : couleur de texte calculée `rgb(255,255,255)`, placeholder `rgba(255,255,255,.98)`, taille 16 px. Le contenu saisi est lisible sur la capture Firefox.
 - Vérification des modes connexion et inscription sur desktop et viewport étroit : panneau d'inscription 552 px (desktop) / 512 px (étroit), pas de débordement horizontal.
 - `npm run build`, `npm run lint` (0 warning, 0 error) et `git diff --check` réussis. Aucun identifiant réel n'a été saisi et aucun test d'authentification serveur n'a été déclenché.
+
+## 2026-12-10 — Refonte de l’accueil professionnel et du tableau de bord
+
+- Inspection de la dernière capture utilisateur (`Capture d’écran du 2026-12-10 23-10-39.png`) : il s’agissait de l’étape initiale après connexion, avant la création du premier espace professionnel. L’écran était trop étroit, trop vide et utilisait une direction visuelle sans rapport avec l’écran de connexion.
+- Refonte de l’ouverture d’espace : arrière-plan paysage, en-tête translucide, panneau principal en deux zones, présentation sombre avec repères à gauche et formulaire clair à droite. Les deux champs et le fuseau horaire restent reliés au même endpoint `createTenant`; aucune règle métier ni validation serveur n’a été contournée.
+- Harmonisation du tableau de bord : navigation vert profond, accueil illustré avec le même paysage, hiérarchie typographique agrandie, espace actif et modules avec textes plus lisibles. La mention de la connexion WhatsApp non activée est conservée.
+- Vérification Firefox sur structure de rendu isolée avec les mêmes classes et composants : bureau 1440 × 874, panneau d’ouverture 1120 × 580 (entièrement visible) ; fenêtre étroite 500 × 758, panneau empilé 914 px et premier champ visible dans le premier écran. Aucun débordement horizontal sur les deux tailles. Le tableau de bord a également été contrôlé en vue bureau et étroite.
+- Tests de compilation et qualité : `npm run build` réussi, `npm run lint` avec 0 avertissement et 0 erreur, `git diff --check` réussi.
+
+## 2026-12-10 — Diagnostic du lien de confirmation Supabase
+
+- Consultation en lecture seule des journaux du projet autour de la création du compte. Le premier `GET /verify` (23:08:44, heure du Bénin) a été traité sans erreur ; un `POST /token` a ensuite été traité (23:08:50). Deux appels ultérieurs au même endpoint `/verify` (23:08:55 et 23:09:27) ont répondu `403`, `One-time token not found` / `Email link is invalid or has expired`.
+- Interprétation : le lien de confirmation est à usage unique ; les appels ultérieurs ont été rejetés après le premier traitement. L’utilisateur a pu se connecter ensuite et arriver à l’ouverture de son espace professionnel. Cette séquence est compatible avec une première consommation du lien suivie d’un ou plusieurs clics supplémentaires ; elle ne permet pas d’attribuer avec certitude le premier appel à un navigateur ou à un service d’aperçu d’e-mail.
+- Le `emailRedirectTo` actuel est `window.location.origin`, donc `http://127.0.0.1:5173` pendant le développement local. Cette adresse n’est accessible que depuis le même ordinateur qui exécute Vite ; un téléphone ou un autre ordinateur interprète `127.0.0.1` comme sa propre adresse locale.
+- Amélioration du parcours d’erreur : l’application lit les fragments d’erreur Supabase, les retire de l’URL et affiche une explication pour les liens déjà utilisés/expirés. L’écran connexion propose de renvoyer l’e-mail avec `supabase.auth.resend({ type: 'signup', ... })` si nécessaire.
+- Vérification navigateur avec un fragment d’erreur simulé : message explicite visible, fragment retiré de l’URL et bouton de renvoi activé après saisie d’une adresse. Aucun e-mail réel n’a été envoyé durant le test.
