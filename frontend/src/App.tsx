@@ -49,6 +49,30 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Une erreur inattendue est survenue.'
 }
 
+type AuthNotice = { kind: 'error' | 'success'; text: string; canResend?: boolean }
+
+function readAuthRedirectMessage(): AuthNotice | null {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  const queryParams = new URLSearchParams(window.location.search)
+  const code = hashParams.get('error_code') || queryParams.get('error_code') || hashParams.get('error') || queryParams.get('error')
+  const description = hashParams.get('error_description') || queryParams.get('error_description') || ''
+  if (!code && !description) return null
+
+  const expired = /otp_expired|expired|invalid|not found/i.test(`${code ?? ''} ${description}`)
+  const cleanUrl = new URL(window.location.href)
+  cleanUrl.hash = ''
+  for (const key of ['error', 'error_code', 'error_description']) cleanUrl.searchParams.delete(key)
+  window.history.replaceState(window.history.state, document.title, cleanUrl.pathname + cleanUrl.search)
+
+  return {
+    kind: 'error',
+    canResend: true,
+    text: expired
+      ? 'Ce lien a déjà été utilisé ou a expiré. Connectez-vous si votre adresse est déjà confirmée, ou demandez un nouvel e-mail.'
+      : 'La confirmation de votre adresse n’a pas abouti. Vous pouvez demander un nouvel e-mail de confirmation.',
+  }
+}
+
 function InstallButton() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const isStandalone = typeof window !== 'undefined' && (
@@ -111,7 +135,8 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
+  const [message, setMessage] = useState<AuthNotice | null>(readAuthRedirectMessage)
+  const [resending, setResending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -142,9 +167,32 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
         onAuthenticated(data.session)
       }
     } catch (error) {
-      setMessage({ kind: 'error', text: errorMessage(error) })
+      const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
+      if (mode === 'signin' && (code === 'email_not_confirmed' || /email not confirmed/i.test(errorMessage(error)))) {
+        setMessage({ kind: 'error', canResend: true, text: 'Votre adresse e-mail n’est pas encore confirmée. Demandez un nouvel e-mail pour terminer la vérification.' })
+      } else {
+        setMessage({ kind: 'error', text: errorMessage(error) })
+      }
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function resendConfirmation() {
+    if (!supabase || !email.trim()) return
+    setResending(true)
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: window.location.origin },
+      })
+      if (error) throw error
+      setMessage({ kind: 'success', text: 'Un nouvel e-mail de confirmation a été demandé. Vérifiez votre boîte de réception.' })
+    } catch (error) {
+      setMessage({ kind: 'error', canResend: true, text: errorMessage(error) })
+    } finally {
+      setResending(false)
     }
   }
 
@@ -195,6 +243,11 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
             </label>
           )}
           {message && <div className={'message ' + message.kind} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</div>}
+          {message?.canResend && (
+            <button type="button" className="resend-confirmation" onClick={() => void resendConfirmation()} disabled={resending || !email.trim()}>
+              {resending ? 'Envoi en cours…' : 'Renvoyer l’e-mail de confirmation'}
+            </button>
+          )}
           <button className="glass-submit" disabled={busy}>
             {busy ? 'Un instant…' : mode === 'signin' ? 'Se connecter' : 'Créer mon compte'}
           </button>
@@ -241,19 +294,35 @@ function WorkspaceSetup({ session, onCreated, onSignOut }: {
 
   return <div className="setup-shell">
     <header className="app-header"><Brand /><button className="text-button" onClick={onSignOut}>Se déconnecter</button></header>
-    <main className="setup-card">
-      <div className="progress"><span /><i /><i /></div>
-      <span className="eyebrow">OUVERTURE D’ESPACE / 01</span>
-      <h1>On commence par votre activité.</h1>
-      <p>Donnez un nom à votre espace. Vous pourrez ensuite y retrouver vos préparations et les personnes qui y travaillent.</p>
-      <form className="auth-form setup-form" onSubmit={submit}>
-        <label>Nom de l’entreprise<input value={name} onChange={e => { setName(e.target.value); if (!slugEdited) setSlug(slugFromName(e.target.value)) }} placeholder="Ex. La Terrasse" minLength={2} maxLength={120} required /></label>
-        <label>Identifiant de votre espace<div className="slug-input"><input value={slug} onChange={e => { setSlugEdited(true); setSlug(slugFromName(e.target.value)) }} placeholder="la-terrasse" minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]" required /></div><small>Minuscules, chiffres et tirets. Cet identifiant doit être unique.</small></label>
-        <div className="timezone"><span>◷</span><div><strong>Fuseau horaire</strong><small>Afrique / Porto-Novo (UTC+1)</small></div><b>Bénin</b></div>
-        {error && <div className="message error" role="alert">{error}</div>}
-        <button className="primary-button" disabled={busy || name.trim().length < 2 || slug.length < 3}>{busy ? 'Création en cours…' : 'Créer mon espace'}<span>↗</span></button>
-      </form>
-      <small className="setup-foot">Vous pourrez inviter votre équipe lorsque la gestion des membres sera disponible.</small>
+    <main className="setup-main">
+      <section className="setup-card" aria-labelledby="setup-title">
+        <div className="setup-story">
+          <span className="setup-kicker"><i /> CONFIGURATION INITIALE / 01</span>
+          <div className="setup-story-copy">
+            <h1 id="setup-title">Votre activité.<br /><em>Votre espace.</em></h1>
+            <p>Un espace de travail pour préparer, retrouver et organiser les statuts de votre entreprise.</p>
+          </div>
+          <div className="setup-details" aria-label="Informations de l’espace">
+            <div><span>01</span><section><strong>IDENTITÉ</strong><small>Le nom sous lequel votre activité sera affichée.</small></section></div>
+            <div><span>02</span><section><strong>ADRESSE DE L’ESPACE</strong><small>Un identifiant unique pour retrouver votre espace.</small></section></div>
+            <div><span>03</span><section><strong>LOCALISATION</strong><small>Afrique / Porto-Novo · UTC+1</small></section></div>
+          </div>
+          <div className="setup-story-footer"><span>STATUS / STUDIO</span><span>BÉNIN · 01</span></div>
+        </div>
+        <div className="setup-form-panel">
+          <div className="setup-form-top"><span>OUVRIR UN ESPACE</span><b>ÉTAPE 01</b></div>
+          <h2>Commençons par votre entreprise.</h2>
+          <p className="setup-form-lead">Renseignez les informations de base. Vous pourrez les retrouver dans votre espace de travail.</p>
+          <form className="auth-form setup-form" onSubmit={submit}>
+            <label>Nom de l’entreprise<input value={name} onChange={e => { setName(e.target.value); if (!slugEdited) setSlug(slugFromName(e.target.value)) }} placeholder="Ex. La Terrasse" minLength={2} maxLength={120} required /></label>
+            <label>Identifiant de votre espace<div className="slug-input"><input value={slug} onChange={e => { setSlugEdited(true); setSlug(slugFromName(e.target.value)) }} placeholder="la-terrasse" minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]" required /></div><small>Minuscules, chiffres et tirets. Cet identifiant doit être unique.</small></label>
+            <div className="timezone"><span>◷</span><div><strong>Fuseau horaire</strong><small>Afrique / Porto-Novo (UTC+1)</small></div><b>BÉNIN</b></div>
+            {error && <div className="message error" role="alert">{error}</div>}
+            <button className="primary-button setup-submit" disabled={busy || name.trim().length < 2 || slug.length < 3}>{busy ? 'Création en cours…' : 'Créer mon espace'}<span>↗</span></button>
+          </form>
+          <small className="setup-foot">La gestion des membres pourra être ajoutée ensuite.</small>
+        </div>
+      </section>
     </main>
   </div>
 }
