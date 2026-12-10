@@ -3,7 +3,9 @@ set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 DB="whatsapp_status_dev"
-ENV_FILE="$ROOT/backend/.env"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+SECRET_DIR="$CONFIG_HOME/whatsapp-status-automation"
+ENV_FILE="$SECRET_DIR/backend.env"
 
 if [[ -e "$ENV_FILE" ]]; then
   echo "Refusing to overwrite existing $ENV_FILE. Back it up or remove it intentionally first." >&2
@@ -18,18 +20,25 @@ fi
 echo "Checking PostgreSQL role whatsapp_app..."
 ROLE_EXISTS="$(sudo -u postgres psql -X -d "$DB" -Atqc "SELECT 1 FROM pg_roles WHERE rolname = 'whatsapp_app';")"
 if [[ "$ROLE_EXISTS" != "1" ]]; then
-  echo "The whatsapp_app role is missing. Run bash database/scripts/test-local-db.sh first." >&2
+  echo "The whatsapp_app role is missing. Run database/scripts/test-local-db.sh first." >&2
+  exit 1
+fi
+
+install -d -m 700 "$SECRET_DIR"
+chmod 700 "$SECRET_DIR"
+if [[ "$(stat -c '%a' "$SECRET_DIR")" != "700" ]]; then
+  echo "Could not enforce private permissions on $SECRET_DIR." >&2
   exit 1
 fi
 
 DB_PASSWORD="$(openssl rand -hex 32)"
+trap 'unset DB_PASSWORD' EXIT
 echo "Provisioning restricted local login whatsapp_api..."
 {
   cat "$ROOT/database/dev/provision_local_api_login.sql"
   printf "\nALTER ROLE whatsapp_api PASSWORD '%s';\n" "$DB_PASSWORD"
 } | sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d "$DB"
 
-# Passwords are random hexadecimal strings, so they need no URL escaping.
 umask 077
 cat > "$ENV_FILE" <<EOF
 DATABASE_URL=postgresql://whatsapp_api:${DB_PASSWORD}@127.0.0.1:5432/${DB}
@@ -40,7 +49,13 @@ EOF
 chmod 600 "$ENV_FILE"
 unset DB_PASSWORD
 
-echo "Created backend/.env with mode 600."
+if [[ "$(stat -c '%a' "$ENV_FILE")" != "600" ]]; then
+  echo "Could not enforce mode 600 on $ENV_FILE; refusing to leave credentials there." >&2
+  rm -f "$ENV_FILE"
+  exit 1
+fi
+
+echo "Created $ENV_FILE with mode 600."
 echo "The generated database password was not printed."
 echo "Start the API from backend/ with:"
-echo "  uv run uvicorn --env-file .env whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000"
+echo "  uv run uvicorn --env-file \"$ENV_FILE\" whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000"
