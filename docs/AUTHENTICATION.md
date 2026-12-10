@@ -1,6 +1,6 @@
 # Authentication and tenant onboarding
 
-**Status:** Backend implementation started; identity-provider selection still open.
+**Status:** Supabase Auth is selected and configured for the dedicated project `qauwpofihzkvsyjlbbdy`; client onboarding is being integrated.
 
 ## Identity model
 
@@ -38,7 +38,7 @@ Configure these values from the identity provider's OIDC discovery metadata:
 - `AUTH_JWKS_URL`: HTTPS signing-key endpoint.
 - `AUTH_CLOCK_SKEW_SECONDS`: optional, default 30.
 
-The OIDC provider has not yet been selected. Until these values are configured, protected `/v1/*` requests fail closed with `503 AUTHENTICATION_NOT_CONFIGURED`. No mock token or local bypass is enabled.
+The selected provider is Supabase Auth. Its current signing key is ECC P-256 (JWT algorithm ES256); the legacy HS256 key remains trusted for still-valid older tokens and must not be revoked prematurely. The local private environment file is configured. No mock token or local bypass is enabled.
 
 ## Current endpoints
 
@@ -63,8 +63,15 @@ The database trusts the API to set custom transaction-local context only after t
 
 ## Not implemented yet
 
-- Selection and configuration of the OIDC provider.
+- Real-user end-to-end test from browser sign-up through Supabase email confirmation to `GET /v1/me`.
+- Password recovery, MFA and account lifecycle flows.
 - Invitations and membership role changes.
-- Password recovery, MFA and identity-provider account lifecycle.
 - Tenant-scoped CRUD routes for content, media, schedules and publications.
 - Rate limits and onboarding abuse controls.
+
+The local PWA sign-up flow redirects email confirmation to the current app origin. Add both local origins to the Supabase Auth redirect URL allow list before testing email confirmation:
+
+- `http://127.0.0.1:5173/**` — Vite development client.
+- `http://127.0.0.1:4173/**` — production build preview.
+
+The Vite development and preview servers proxy `/api/*` to the independent FastAPI service at `127.0.0.1:8000`.

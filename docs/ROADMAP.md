@@ -32,6 +32,8 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 - A proof of feasibility demonstrates the required publication flow.
 - Known risks and recovery procedures are documented.
 
+**Status:** Research and legal/policy validation remain open. Live customer publishing is not authorized by this implementation.
+
 ## Phase 2 — Architecture and UX design
 
 **Work**
@@ -45,7 +47,7 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 - Data model and API boundaries documented.
 - Security and operational design reviewed.
 
-**Status:** Data model and initial PostgreSQL migration drafted; contract and security review still required before Phase 2 is closed.
+**Status:** Initial service boundaries, PostgreSQL model, API contracts, and PWA-first client strategy are documented. Additional review is still needed before declaring this phase closed.
 
 ## Phase 3 — Backend foundation
 
@@ -61,6 +63,22 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 - Secrets are externalized from source code.
 - API behavior is documented.
 
+**Implemented locally**
+- Python 3.14 / FastAPI / Uvicorn / Psycopg service with a dependency lock.
+- PostgreSQL 18.7 migration 0001 and migration 0002 applied to the local development database.
+- Restricted API database login with no SUPERUSER or BYPASSRLS privileges.
+- Rollback-only tenant and authentication database tests pass.
+- Supabase Auth selected for project `qauwpofihzkvsyjlbbdy`; ES256 signing key verified through the public JWKS endpoint.
+- JWT verifier uses an explicit RS256/ES256 allowlist and validates issuer, audience, expiration, issued-at and subject.
+- `GET /v1/me`, `GET /v1/tenants`, and `POST /v1/tenants` are implemented.
+- Backend suite currently passes 30 tests; Ruff lint and formatting pass.
+
+**Exit criteria still outstanding**
+- Complete a real browser signup, email confirmation and login with a dedicated test account.
+- Verify the real Supabase access token end-to-end against `/v1/me` and tenant onboarding.
+- Add tenant-scoped database dependencies before exposing content, media or schedule CRUD.
+- Implement and test membership invitations and role changes.
+
 ## Phase 4 — Client and administrator interfaces
 
 **Work**
@@ -71,8 +89,22 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 - Publication history and notifications.
 - Basic administrator workspace.
 
-**Exit criteria**
-- A user can complete the main journey without editing workflows or server configuration.
+**First client slice implemented locally**
+- React 19 / TypeScript / Vite 8 application in `frontend/`.
+- Supabase Auth sign-up, email confirmation redirect, password sign-in, persisted session and sign-out.
+- User-profile synchronization and business-workspace onboarding against the current FastAPI endpoints.
+- Responsive application shell and dashboard.
+- Installable PWA manifest, 192/512 app icons, standalone display mode and service worker.
+- Service worker precaches only the application shell; Supabase Auth and product API traffic are excluded from the cache.
+- Production build passes; Oxlint reports zero warnings and zero errors.
+- Production preview serves the app shell, manifest, service worker and icons with HTTP 200.
+
+**Exit criteria still outstanding**
+- Test real signup and email confirmation after adding local redirect URLs in Supabase Auth.
+- Validate login, session restoration, workspace creation and repeat login with a real test account.
+- Test PWA installation and launch on Android/mobile and desktop browsers.
+- Build the content, scheduling, connections and publication-history screens when their backend contracts and tenant-scoped routes are ready.
+- Decide on native Android packaging after the PWA journey is proven.
 
 ## Phase 5 — Automation and provider integration
 
@@ -85,6 +117,8 @@ This roadmap is a sequence of phases with explicit exit criteria. A phase is not
 
 **Exit criteria**
 - End-to-end tests cover success, failure, retry, duplicate prevention, and expired connections.
+
+**Gate:** Live WhatsApp Status publishing remains blocked pending provider capability checks, applicable terms review, and written authorization/legal validation.
 
 ## Phase 6 — Pilot
 
@@ -115,32 +149,15 @@ Backlog → Ready → In progress → Review → Testing → Done
 
 Every task should have an observable acceptance criterion. Keep commits small and descriptive; do not mark a feature Done until it has been tested.
 
-
 ## Latest implementation status — 2026-12-10
 
-- PostgreSQL 18.7 is installed locally.
-- Migration 0001 was applied successfully to whatsapp_status_dev: 13 tables, all 13 with RLS enabled and forced, and 16 policies.
-- The rollback-only tenant integration test passed: row visibility, cross-tenant insert rejection, composite tenant foreign-key rejection, and duplicate idempotency-key rejection.
-- Backend foundation has started in the independent backend/ stack: FastAPI, Uvicorn, Psycopg 3, dependency lock, liveness/readiness endpoints, and automated tests.
-- Backend automated checks currently pass. The actual API-to-PostgreSQL readiness check still requires creation of the restricted local login and configuration of backend/.env.
-- Authentication, trusted tenant membership resolution, business CRUD routes, scheduling workers, and provider integration are not implemented. The WhatsApp policy/legal gate remains open.
+- PostgreSQL 18.7 local foundation, migrations 0001/0002 and rollback-only tenant-isolation tests are operational.
+- Supabase Auth is configured on its dedicated project with an active ECC P-256 / ES256 signing key. The previous HS256 key remains trusted for older still-valid JWTs.
+- FastAPI is configured with the private OIDC settings and serves the user/tenant onboarding routes.
+- A malformed JWT regression was found during HTTP smoke testing: PyJWT's JWKS client raised before signature validation and the API returned 500. The verifier now maps PyJWT parsing errors to an invalid-token response; the regression test passes and live HTTP now returns 401.
+- The first installable React PWA client builds successfully and passes lint. Its production preview serves the app, manifest, service worker and icons successfully.
+- Real browser signup/email confirmation and device installation tests remain pending. Supabase Auth redirect allow-list entries are required for the local development and preview origins.
+- Content CRUD, tenant-scoped scheduling, media storage, WhatsApp connectors and publication workers are not yet implemented.
+- Live WhatsApp publishing remains blocked pending the separate policy/legal gate.
 
-**Current phase:** Phase 3 — backend foundation, initial infrastructure slice.
-
-
-## Phase 3 — Backend foundation (current)
-
-**Implemented locally**
-- Python 3.14 / FastAPI / Uvicorn / Psycopg service with a dependency lock.
-- PostgreSQL 18.7 migration 0001 and rollback-only tenant-isolation tests.
-- Restricted API database login with no SUPERUSER or BYPASSRLS privileges.
-- OIDC/JWKS JWT verifier scaffold (RS256/ES256 allowlist, issuer, audience, expiry and subject validation).
-- `GET /v1/me`, `GET /v1/tenants`, and `POST /v1/tenants` implementation.
-- Migration 0002 written for identity RLS policies, column-level profile grants, migration ledger and atomic tenant/owner provisioning.
-- Backend unit tests pass; real identity-provider configuration and migration 0002 application remain pending.
-
-**Exit criteria still outstanding**
-- Choose and configure an OIDC identity provider.
-- Apply migration 0002 and pass the extended PostgreSQL integration tests.
-- Exercise a real signed access token against `/v1/me` and tenant onboarding.
-- Add a tenant-scoped database dependency before exposing content, media or schedule CRUD.
+**Current phase:** Phase 4 — installable client foundation, while backend onboarding validation and Phase 3 tenant-scoped routes continue.

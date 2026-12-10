@@ -4,7 +4,7 @@ A multi-tenant platform that helps businesses plan, schedule, and manage WhatsAp
 
 The initial target users are restaurants, retailers, and small businesses that repeatedly publish menus, products, promotions, and announcements.
 
-> **Project status:** Phase 3 — backend foundation. PostgreSQL and tenant-isolation tests are operational. The API now has OIDC/JWKS authentication scaffolding and tenant onboarding routes; an identity provider still needs to be selected and configured. Live WhatsApp publishing remains blocked pending the policy/legal gate.
+> **Project status:** Phase 3 — backend foundation with the first installable PWA client in progress. PostgreSQL tenant isolation is operational; Supabase Auth (ES256/JWKS) is configured and the FastAPI user/tenant onboarding routes are implemented. Live WhatsApp publishing remains blocked pending the policy/legal gate.
 
 ## Product goals
 
@@ -47,6 +47,8 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 - `contracts/` — versioned API and event contracts.
 - `database/` — PostgreSQL migrations and local database scripts.
 - `backend/` — independently configured FastAPI product API service.
+- `frontend/` — React/TypeScript installable PWA client.
+- `docs/FRONTEND_APP.md` — application-first PWA and future native packaging strategy.
 
 ## Working principles
 
@@ -59,4 +61,4 @@ We will run a controlled proof of feasibility with a dedicated test account, rev
 
 ## Current next step
 
-**Phase 3 — backend foundation:** select an OIDC identity provider, configure its issuer/audience/JWKS values in the private environment file, apply migration 0002, and validate the real authenticated user + tenant onboarding flow. After that, implement tenant-scoped content and schedule routes.
+**Phase 4 — installable application client:** complete the React PWA, verify Supabase registration and login against the FastAPI user/tenant routes, and test installation from a phone and desktop browser. The same interface can later be packaged as an Android app (for example with Capacitor) after the PWA journey is stable. The WhatsApp publishing policy/legal gate remains separate and must pass before any live customer account is connected.

@@ -54,7 +54,7 @@ We are selling a business outcome — simpler and more consistent publishing —
 
 ## 7. Out of scope for the first MVP
 
-- Mobile applications.
+- Separate native mobile applications in the initial MVP. The first client will be an installable Progressive Web App (PWA), with native packaging considered after validating the app experience.
 - Subscription billing and Mobile Money integration.
 - Advanced analytics and engagement measurement.
 - AI copywriting and automatic media generation.

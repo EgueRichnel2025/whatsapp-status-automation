@@ -62,3 +62,31 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Identity provider selection remains open. The private environment file has no AUTH_ISSUER/AUTH_AUDIENCE/AUTH_JWKS_URL values yet. Protected routes therefore fail closed with 503 until a provider is selected and configured.
 - The API has not yet been tested end-to-end with a real OIDC access token. Migration 0002 and the extended tenant-provisioning SQL tests are still pending local administrator execution.
 - Important boundary: PostgreSQL custom transaction-local context is trusted application context, not cryptographic proof against a fully compromised API database credential. JWT validation and membership checks must happen before setting it; SQL must remain parameterized.
+
+
+## 2026-12-10 — First installable application client
+
+- Product direction clarified: the client should behave as an installable application, not only as a simple web link.
+- Selected an installable Progressive Web App (PWA) as the first client delivery; native Android packaging can follow after the PWA journey is validated.
+- Scaffolded `frontend/` with React 19, TypeScript, Vite 8, and the Supabase JS browser client. Supabase Auth is configured with the project's public publishable key only; the private Supabase secret and PostgreSQL credentials are not used by the browser.
+- Implemented sign-up, email confirmation redirect, password sign-in, persisted browser session, sign-out, profile synchronization, business workspace creation, and a responsive workspace dashboard against the existing FastAPI endpoints.
+- Added PWA manifest, 192x192 and 512x512 app icons, standalone display metadata, and a minimal service worker. It precaches only the application shell and explicitly bypasses API paths, Auth paths, and cross-origin Supabase calls to keep private data and tokens out of the cache.
+- Added a Vite development proxy from `/api` to the local FastAPI service on port 8000.
+- npm install with `vite-plugin-pwa` was attempted but failed on a registry network error after approximately four minutes. The plugin was removed from the chosen implementation; a small native manifest/service-worker implementation avoids this extra dependency. A clean base dependency installation and build are still pending.
+- Real Supabase sign-up is not yet verified. Before the email confirmation test, add `http://127.0.0.1:5173/**` to Supabase Auth's redirect URL allow list.
+- Content, scheduling, WhatsApp connection, publication history, and native app-store distribution remain out of scope for this initial client slice. Live WhatsApp publishing remains blocked by the policy/legal gate.
+
+
+### Verification and follow-up fixes
+
+- The dependency install initially stalled on the npm registry. A first attempt with `vite-plugin-pwa` failed because of network timeouts. The plugin was removed; a native manifest and small service worker provide the required installable PWA behavior without adding a PWA plugin dependency.
+- The base frontend install succeeded on retry. `package-lock.json` was generated, including pinned React, Vite, TypeScript, Supabase JS, Oxlint and Node type definitions.
+- The first TypeScript build identified a missing `@types/node` dependency required by the Vite config. Added the Node 22 type package, refreshed the lockfile, and reran the build successfully.
+- Final frontend validation: `npm run build` passed (62 modules transformed); `npm run lint` passed with 0 warnings and 0 errors.
+- Production preview returned HTTP 200 for `/`, `/manifest.webmanifest`, `/sw.js`, `/pwa-icon-192.png`, and `/pwa-icon-512.png`. The manifest parsed as JSON with `display=standalone`. No environment file was found in the production bundle.
+- The service worker precaches only the app shell and excludes cross-origin requests plus same-origin `/api/*` and `/auth/*` requests. It does not cache authentication tokens or customer API payloads.
+- The Vite dev proxy was tested: `/api/health/live` returned HTTP 200 from the FastAPI service.
+- A deliberately malformed bearer token exposed a backend error path that had not been covered by the original fake-JWKS tests. PyJWKClient parsed the malformed JWT header before signature verification, raising `jwt.PyJWTError` outside the existing error mapping and causing HTTP 500.
+- Fixed the JWKS key-lookup boundary to map malformed PyJWT inputs to `InvalidAccessToken`; added a real-PyJWKClient regression test. Backend tests now report 30 passed; Ruff check and format check pass.
+- Repeated HTTP verification after restarting FastAPI: direct `/v1/me` and the Vite-proxied `/api/v1/me` both return HTTP 401 with `INVALID_ACCESS_TOKEN` for a malformed bearer token. Health and readiness endpoints return HTTP 200.
+- Real Supabase user signup and email confirmation remain unverified. Before the test, allowlist `http://127.0.0.1:5173/**` and `http://127.0.0.1:4173/**` in Supabase Auth URL Configuration, then use a dedicated test email account.
