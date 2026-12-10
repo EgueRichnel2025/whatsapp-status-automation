@@ -62,3 +62,23 @@ def test_invalid_correlation_id_is_replaced() -> None:
     response_id = response.headers["X-Correlation-ID"]
     assert str(UUID(response_id)) == response_id
     assert response_id != "not-a-uuid"
+
+
+def test_protected_route_requires_bearer_token() -> None:
+    with make_client() as client:
+        response = client.get("/v1/me")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
+    assert response.headers.get("X-Correlation-ID")
+
+
+def test_protected_route_fails_closed_when_oidc_is_not_configured() -> None:
+    with make_client() as client:
+        response = client.get(
+            "/v1/me",
+            headers={"Authorization": "Bearer placeholder-token"},
+        )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "AUTHENTICATION_NOT_CONFIGURED"
