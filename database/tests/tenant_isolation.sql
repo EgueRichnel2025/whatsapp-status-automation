@@ -54,6 +54,7 @@ INSERT INTO publications (
 SET LOCAL ROLE whatsapp_app;
 SELECT set_config('app.tenant_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
 SELECT set_config('app.user_id', '11111111-1111-4111-8111-111111111111', true);
+SELECT set_config('app.auth_subject', 'rls-test-user-a', true);
 
 DO $$
 DECLARE n integer;
@@ -116,6 +117,72 @@ BEGIN
   END;
 
   RAISE NOTICE 'PASS: all tenant visibility assertions passed for tenant A';
+END
+$$;
+
+-- Verify the profile grants are column-scoped after role provisioning.
+DO $$
+BEGIN
+  IF has_column_privilege(current_user, 'public.users', 'auth_subject', 'UPDATE')
+     OR has_column_privilege(current_user, 'public.users', 'status', 'UPDATE')
+     OR has_column_privilege(current_user, 'public.users', 'id', 'UPDATE') THEN
+    RAISE EXCEPTION 'whatsapp_app can modify protected user identity/security columns';
+  END IF;
+  IF has_column_privilege(current_user, 'public.users', 'email', 'UPDATE') IS NOT TRUE
+     OR has_column_privilege(current_user, 'public.users', 'display_name', 'UPDATE') IS NOT TRUE THEN
+    RAISE EXCEPTION 'whatsapp_app cannot update the permitted profile columns';
+  END IF;
+  RAISE NOTICE 'PASS: user profile grants are column-scoped';
+END
+$$;
+
+-- Authentication migration: self-profile writes are limited to the current OIDC subject.
+UPDATE public.users
+   SET display_name = 'RLS User A Updated'
+ WHERE id = '11111111-1111-4111-8111-111111111111';
+
+DO $$
+DECLARE
+  created_tenant_id UUID;
+  membership_count INTEGER;
+BEGIN
+  BEGIN
+    UPDATE public.users
+       SET auth_subject = 'rls-test-user-b'
+     WHERE id = '11111111-1111-4111-8111-111111111111';
+    RAISE EXCEPTION 'RLS failed: a user changed their authentication subject';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: authenticated user cannot rewrite their OIDC subject';
+  END;
+
+  SELECT new_tenant_id
+    INTO created_tenant_id
+    FROM public.create_tenant_for_current_user(
+      'rls-created-tenant', 'RLS Created Tenant', 'Africa/Porto-Novo'
+    );
+
+  SELECT count(*)
+    INTO membership_count
+    FROM public.tenant_memberships
+   WHERE tenant_id = created_tenant_id
+     AND user_id = '11111111-1111-4111-8111-111111111111'
+     AND role = 'owner'
+     AND status = 'active';
+
+  IF membership_count <> 1 THEN
+    RAISE EXCEPTION 'Tenant provisioning failed to create exactly one active owner membership';
+  END IF;
+  RAISE NOTICE 'PASS: tenant creation and initial owner membership are atomic';
+
+  PERFORM set_config('app.user_id', '22222222-2222-4222-8222-222222222222', true);
+  BEGIN
+    PERFORM * FROM public.create_tenant_for_current_user(
+      'rls-forged-tenant', 'Forged Tenant', 'Africa/Porto-Novo'
+    );
+    RAISE EXCEPTION 'Tenant provisioning accepted a mismatched user/subject context';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: tenant provisioning rejects a forged mismatched identity context';
+  END;
 END
 $$;
 

@@ -12,6 +12,30 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO whatsapp_
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO whatsapp_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO whatsapp_app;
 
+-- Reapply the narrower identity grants after broad local-development grants.
+-- This makes the provisioning script safe to rerun after migration 0002.
+DO $$
+DECLARE
+  auth_migration_applied BOOLEAN := FALSE;
+BEGIN
+  IF to_regclass('public.schema_migrations') IS NOT NULL THEN
+    EXECUTE
+      'SELECT EXISTS (
+         SELECT 1 FROM public.schema_migrations
+         WHERE version = ''0002_authentication_and_tenant_provisioning.sql''
+       )'
+      INTO auth_migration_applied;
+  END IF;
+
+  IF auth_migration_applied THEN
+    EXECUTE 'REVOKE INSERT, UPDATE ON TABLE public.users FROM whatsapp_app';
+    EXECUTE 'GRANT INSERT (auth_subject, email, display_name) ON public.users TO whatsapp_app';
+    EXECUTE 'GRANT UPDATE (email, display_name) ON public.users TO whatsapp_app';
+    EXECUTE 'REVOKE ALL ON TABLE public.schema_migrations FROM whatsapp_app';
+  END IF;
+END
+$$;
+
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO whatsapp_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
