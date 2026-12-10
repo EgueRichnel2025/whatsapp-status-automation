@@ -102,3 +102,13 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Updated French interface copy to a consistent formal register.
 - Visual inspection completed from Firefox screenshots at desktop (1440px) and narrow viewport (500px capture). The page adapts to a stacked layout; the desktop retains its two-column editorial composition.
 - Frontend production build and Oxlint are rerun after the visual pass; install/auth/API behavior remains unchanged.
+
+## 2026-12-10 — Écran de connexion rapproché de la référence WhatsApp
+
+- Inspection de la capture `WhatsApp Image 2026-12-10 at 22.12.32.jpeg` fournie dans le dossier Téléchargements. La direction retenue reprend les éléments observables : paysage plein écran, panneau translucide centré, contour clair, champs larges avec icônes, case de mémorisation, bouton vert et accès à l'inscription.
+- Remplacement de l'ancien écran d'authentification en deux colonnes par un panneau unique en verre dépoli sur fond paysage (`frontend/public/login-landscape.jpg`, image 2400 × 1440).
+- Le formulaire garde les vraies contraintes Supabase : connexion par adresse e-mail et mot de passe. L'inscription demande le nom et prénom, l'adresse e-mail et le mot de passe. L'icône du mot de passe permet d'afficher/masquer sa valeur.
+- La case de mémorisation conserve uniquement l'adresse e-mail dans le stockage local du navigateur ; le mot de passe n'est jamais mémorisé par cette fonctionnalité.
+- Ajustement de la taille verticale des champs, du bouton, des espacements et de la carte pour retrouver les proportions de la capture. Le panneau reste centré et sans débordement horizontal.
+- Vérification visuelle Firefox : bureau 1440 × 874, panneau 430 × 506 ; fenêtre étroite capturée à 500 × 758 (limite minimale de taille de fenêtre Firefox), panneau de connexion 380 × 458 et panneau d'inscription 380 × 488. Les deux modes affichent respectivement 2 et 3 champs et aucun débordement horizontal n'a été détecté.
+- Validation technique : `npm run build` réussi, `npm run lint` réussi avec 0 avertissement et 0 erreur, `git diff --check` réussi. Ces vérifications couvrent le rendu et la compilation ; elles ne remplacent pas un test de connexion avec un compte Supabase réel.
