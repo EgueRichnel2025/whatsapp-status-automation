@@ -1,6 +1,6 @@
 # Prompt Manus — Image de la maquette 02 « Accueil photo »
 
-Créer une photographie éditoriale réaliste qui montre concrètement ce que fait STATUS / STUDIO : aider une entreprise à préparer et organiser ses statuts WhatsApp.
+Créer une photographie éditoriale réaliste qui montre concrètement ce que fait la plateforme : aider une entreprise à préparer et organiser ses statuts WhatsApp.
 
 ## Scène à représenter
 
@@ -35,7 +35,7 @@ L'image doit faire sentir la préparation d'un statut : choix du produit, prise 
 - Une image générique de réunion ou de bureau.
 - Une scène futuriste, une interface flottante ou une représentation abstraite de l'intelligence artificielle.
 - Les écrans remplis de faux textes, de symboles incohérents ou de logos.
-- Les logos WhatsApp ou STATUS / STUDIO, tout texte, filigrane ou signature.
+- Les logos WhatsApp ou de toute marque, tout texte, filigrane ou signature.
 - Le rendu 3D, CGI, l'effet banque d'images et les poses artificielles.
 
 Livrer uniquement la photographie finale, sans mockup de site web, sans cadre de téléphone et sans texte ajouté.

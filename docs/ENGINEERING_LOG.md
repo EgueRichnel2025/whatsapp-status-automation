@@ -147,3 +147,12 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Vérification navigateur du balisage et des styles intégrés : bureau 1440 × 874 (bandeau 1180 × 365), vue étroite Firefox 500 × 758 (photo 488 × 250), chargement de l'image (1728 px source), dégradé du bouton conforme et aucun débordement horizontal.
 - Service worker : version du cache portée à `status-app-shell-v2`; image ajoutée au shell précaché et servie depuis ce cache. Les requêtes `/api/*` et `/auth/*` restent explicitement hors interception/caching.
 - Validation technique : `npm run build` réussi, `npm run lint` réussi avec 0 avertissement et 0 erreur, `git diff --check` réussi.
+
+
+## 2026-12-11 — Retrait des éléments de marque non validés
+
+- Retour utilisateur : le nom « STATUS / STUDIO » n'a jamais été choisi. Il avait été introduit par l'assistant comme nom provisoire sans validation. Il ne doit pas être présenté comme le nom du produit.
+- Suppression de l'en-tête de l'étape de création d'espace : plus de bouton « Se déconnecter » à cet endroit et aucune fausse dénomination en haut de page. La fonction de déconnexion reste disponible dans le tableau de bord.
+- Retrait du texte « STATUS / STUDIO » du composant de marque partagé et du pied de l'écran de connexion. Le symbole géométrique existant reste provisoire jusqu'au choix du véritable logo.
+- Nettoyage des maquettes non retenues et du prompt photo : aucun nom de marque présumé.
+- Nouveau prompt Manus BRAND_PROMPT.md : demande uniquement un symbole autonome, sans lettres, mots ni nom inventé. Le nom commercial est explicitement indiqué comme non défini.
