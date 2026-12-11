@@ -519,3 +519,61 @@
   .library-poster { aspect-ratio: 1.45 / 1; }
   .library-card-title { align-items: center; flex-direction: row; }
 }
+
+.library-poster.has-media { background: #10271D; }
+.library-poster-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.library-poster.has-media .library-poster-top,
+.library-poster.has-media .library-poster-copy,
+.library-poster.has-media .library-poster-bottom {
+  text-shadow: 0 1px 10px rgba(0,0,0,.72);
+}
+.library-media-loading,
+.library-media-fallback {
+  position: absolute;
+  inset: auto 0 44%;
+  z-index: 1;
+  color: #fff;
+  font: 8px "Courier New", monospace;
+  letter-spacing: .09em;
+  text-align: center;
+}
+.library-media-fallback { color: #FFE4DC; }
+.library-file-field input[type="file"] {
+  padding: 10px;
+  color: #4B584D;
+  background: #FBFCF9;
+  font: 11px Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.library-selected-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 4px;
+  color: #315D3D;
+  background: #EAF3EA;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.library-selected-file button {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: #176A45;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: underline;
+}

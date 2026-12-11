@@ -100,6 +100,9 @@ class ContentResponse(BaseModel):
     status: ContentStatus
     created_at: datetime
     updated_at: datetime
+    media_asset_id: UUID | None = None
+    media_mime_type: str | None = None
+    media_filename: str | None = None
 
 
 class ContentListResponse(BaseModel):

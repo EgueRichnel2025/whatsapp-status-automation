@@ -30,6 +30,8 @@ Ces maquettes sont indépendantes de React, FastAPI et PostgreSQL. Les contenus 
 
 ## État de l’intégration
 
-L’option 01 (galerie visuelle) a été sélectionnée et intégrée dans React. La bibliothèque charge les contenus de l’espace actif depuis l’API, avec recherche, filtres, création et modification de brouillons texte.
+L’option 01 (galerie visuelle) est intégrée dans React. La bibliothèque charge les contenus de l’espace actif depuis l’API, avec recherche, filtres, création et modification de brouillons texte.
 
-Les exemples fictifs de ces fichiers HTML restent des démonstrations visuelles indépendantes. L’application réelle n’affiche pas ces exemples. Les imports et aperçus d’images/vidéos ne sont pas encore activés : ils attendent la mise en place du stockage privé, des autorisations d’accès et du contrôle des fichiers.
+Les créations peuvent aussi inclure une photo ou une vidéo. Sur l’instance locale de développement, les fichiers sont conservés hors du dossier public et leur consultation passe par une route API qui revérifie l’appartenance active à l’espace. Ce stockage local n’est pas un stockage cloud durable.
+
+Les exemples fictifs de ces fichiers HTML restent des démonstrations visuelles indépendantes. L’application réelle n’affiche pas ces exemples.

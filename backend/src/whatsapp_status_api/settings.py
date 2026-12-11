@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 def _positive_int(name: str, default: int) -> int:
@@ -26,6 +27,7 @@ class Settings:
     auth_audience: str | None = None
     auth_jwks_url: str | None = None
     auth_clock_skew_seconds: int = 30
+    media_storage_dir: Path = Path.home() / ".local" / "share" / "trame" / "media"
 
     @property
     def auth_is_configured(self) -> bool:
@@ -52,4 +54,10 @@ class Settings:
             auth_audience=os.getenv("AUTH_AUDIENCE", "").strip() or None,
             auth_jwks_url=os.getenv("AUTH_JWKS_URL", "").strip() or None,
             auth_clock_skew_seconds=clock_skew,
+            media_storage_dir=Path(
+                os.getenv(
+                    "MEDIA_STORAGE_DIR",
+                    str(Path.home() / ".local" / "share" / "trame" / "media"),
+                )
+            ).expanduser(),
         )

@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import {
   createTenantContent,
+  createTenantContentWithMedia,
+  downloadTenantMedia,
   listTenantContents,
   ProductAPIError,
   updateTenantContent,
@@ -42,6 +44,52 @@ function updatedLabel(value: string) {
   }).format(date)
 }
 
+function LibraryMediaPoster({
+  session,
+  tenantId,
+  item,
+}: {
+  session: Session
+  tenantId: string
+  item: ContentItem
+}) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (!item.media_asset_id) return
+    let cancelled = false
+    let objectUrl: string | null = null
+
+    void downloadTenantMedia(session, tenantId, item.media_asset_id)
+      .then(blob => {
+        objectUrl = URL.createObjectURL(blob)
+        if (cancelled) {
+          URL.revokeObjectURL(objectUrl)
+          return
+        }
+        setPreviewUrl(objectUrl)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [session, tenantId, item.media_asset_id])
+
+  if (!item.media_asset_id) return null
+  if (failed) return <span className="library-media-fallback">MÉDIA INDISPONIBLE</span>
+  if (!previewUrl) return <span className="library-media-loading">CHARGEMENT DU MÉDIA…</span>
+
+  if (item.media_mime_type?.startsWith('video/')) {
+    return <video className="library-poster-media" src={previewUrl} muted playsInline preload="metadata" />
+  }
+  return <img className="library-poster-media" src={previewUrl} alt={item.media_filename || 'Visuel du contenu'} />
+}
+
 export function ContentLibrary({
   session,
   tenantId,
@@ -65,6 +113,7 @@ export function ContentLibrary({
   const [modalOpen, setModalOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [textBody, setTextBody] = useState('')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [status, setStatus] = useState<ContentStatus>('draft')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -104,6 +153,7 @@ export function ContentLibrary({
     setEditing(null)
     setTitle('')
     setTextBody('')
+    setSelectedFile(null)
     setStatus('draft')
     setSaveError('')
     setModalOpen(true)
@@ -113,6 +163,7 @@ export function ContentLibrary({
     setEditing(item)
     setTitle(item.title)
     setTextBody(item.text_body)
+    setSelectedFile(null)
     setStatus(item.status)
     setSaveError('')
     setModalOpen(true)
@@ -122,6 +173,7 @@ export function ContentLibrary({
     if (saving) return
     setModalOpen(false)
     setEditing(null)
+    setSelectedFile(null)
   }
 
   async function saveContent(event: FormEvent<HTMLFormElement>) {
@@ -131,10 +183,17 @@ export function ContentLibrary({
     setSaveError('')
     try {
       if (editing) {
-        await updateTenantContent(session, tenantId, editing.content_id, {
+        const payload: { title: string; text_body?: string; status: ContentStatus } = {
+          title: title.trim(),
+          status,
+        }
+        if (textBody.trim() || !editing.media_asset_id) payload.text_body = textBody.trim()
+        await updateTenantContent(session, tenantId, editing.content_id, payload)
+      } else if (selectedFile) {
+        await createTenantContentWithMedia(session, tenantId, {
           title: title.trim(),
           text_body: textBody.trim(),
-          status,
+          file: selectedFile,
         })
       } else {
         await createTenantContent(session, tenantId, {
@@ -144,6 +203,7 @@ export function ContentLibrary({
       }
       setModalOpen(false)
       setEditing(null)
+      setSelectedFile(null)
       setReload(value => value + 1)
     } catch (cause) {
       setSaveError(readableError(cause))
@@ -160,7 +220,7 @@ export function ContentLibrary({
         <div>
           <span className="eyebrow">VOTRE ATELIER · 01</span>
           <h1>Bibliothèque de contenus</h1>
-          <p>Tous vos textes et vos futurs visuels, réunis au même endroit.</p>
+          <p>Vos textes, photos et vidéos réunis dans un espace de travail privé.</p>
         </div>
         {canEdit && (
           <button className="library-primary" type="button" onClick={openNew}>
@@ -200,8 +260,8 @@ export function ContentLibrary({
       <div className="library-storage-note" role="note">
         <span aria-hidden="true">i</span>
         <p>
-          Les brouillons texte sont enregistrés dans votre espace. L’importation des photos et vidéos
-          sera activée avec le stockage privé des médias.
+          Les fichiers sont stockés sur cette instance de développement, hors du dossier public.
+          Seuls les membres actifs de cet espace peuvent les consulter.
         </p>
       </div>
 
@@ -232,17 +292,24 @@ export function ContentLibrary({
           {visibleItems.map((item, index) => (
             <article className="library-card" key={item.content_id}>
               <button
-                className={`library-poster ${TONES[index % TONES.length]}`}
+                className={'library-poster ' + TONES[index % TONES.length] + (item.media_asset_id ? ' has-media' : '')}
                 type="button"
                 onClick={() => openExisting(item)}
                 aria-label={`Ouvrir ${item.title}`}
               >
-                <span className="library-poster-top"><b>TRAME</b><span>APERÇU TEXTE</span></span>
+                {item.media_asset_id && (
+                  <LibraryMediaPoster session={session} tenantId={tenantId} item={item} />
+                )}
+                <span className="library-poster-top">
+                  <b>TRAME</b><span>{item.media_asset_id ? 'APERÇU VISUEL' : 'APERÇU TEXTE'}</span>
+                </span>
                 <span className="library-poster-copy">
                   <strong>{item.title}</strong>
                   <span>{item.text_body}</span>
                 </span>
-                <span className="library-poster-bottom">STATUT WHATSAPP · TEXTE</span>
+                <span className="library-poster-bottom">
+                  STATUT WHATSAPP · {item.media_mime_type?.startsWith('video/') ? 'VIDÉO' : item.media_asset_id ? 'PHOTO' : 'TEXTE'}
+                </span>
               </button>
               <div className="library-card-body">
                 <div className="library-card-title">
@@ -296,18 +363,36 @@ export function ContentLibrary({
                 />
               </label>
               <label>
-                Texte du statut
+                Texte du statut {editing?.media_asset_id || selectedFile ? '(facultatif avec un média)' : ''}
                 <textarea
                   value={textBody}
                   onChange={event => setTextBody(event.target.value)}
                   placeholder="Écrivez le texte à conserver dans votre bibliothèque…"
                   maxLength={10000}
                   rows={6}
-                  required
+                  required={!selectedFile && !editing?.media_asset_id}
                   readOnly={!canEdit}
                 />
                 <small>{textBody.length.toLocaleString('fr-FR')} / 10 000 caractères</small>
               </label>
+              {!editing && canEdit && (
+                <label className="library-file-field">
+                  Ajouter une photo ou une vidéo
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
+                    onChange={event => setSelectedFile(event.target.files?.[0] ?? null)}
+                  />
+                  <small>JPEG, PNG, WebP, GIF, MP4 ou MOV · 25 Mio maximum.</small>
+                  {selectedFile && (
+                    <span className="library-selected-file">
+                      {selectedFile.name} · {(selectedFile.size / (1024 * 1024)).toFixed(1)} Mio
+                      <button type="button" onClick={() => setSelectedFile(null)}
+                        aria-label="Retirer le fichier sélectionné">Retirer</button>
+                    </span>
+                  )}
+                </label>
+              )}
               {editing && canEdit && (
                 <label>
                   État du contenu
@@ -322,7 +407,7 @@ export function ContentLibrary({
               <div className="library-modal-actions">
                 <button className="library-secondary" type="button" onClick={closeModal} disabled={saving}>{canEdit ? 'Annuler' : 'Fermer'}</button>
                 {canEdit && (
-                  <button className="library-primary" type="submit" disabled={saving || !title.trim() || !textBody.trim()}>
+                  <button className="library-primary" type="submit" disabled={saving || !title.trim() || (!textBody.trim() && !selectedFile && !editing?.media_asset_id)}>
                     {saving ? 'Enregistrement…' : editing ? 'Enregistrer les modifications' : 'Créer le brouillon'}
                     <span aria-hidden="true">→</span>
                   </button>

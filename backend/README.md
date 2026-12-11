@@ -54,6 +54,13 @@ Run the API:
 
     uv run uvicorn --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/whatsapp-status-automation/backend.env" whatsapp_status_api.main:app --reload --host 127.0.0.1 --port 8000
 
+
+## Local media storage
+
+- MEDIA_STORAGE_DIR is optional. By default, development uploads are stored under ~/.local/share/trame/media, outside the frontend public directory and outside the repository.
+- The backend creates private directories and files with restrictive Unix permissions. Back up or remove this directory separately from PostgreSQL.
+- This local filesystem adapter is not a production object store. Production must configure a durable private object store before deployment.
+
 ## Implemented endpoints
 
 - GET /health/live: process liveness; no database dependency.
@@ -63,13 +70,16 @@ Run the API:
 - POST /v1/tenants: atomically creates a business and makes the creator its owner.
 - GET /v1/tenants/{tenant_id}/contents: lists text content for an active workspace member, with status filters, search and pagination.
 - POST /v1/tenants/{tenant_id}/contents: creates a text draft for owners, admins and editors.
-- PATCH /v1/tenants/{tenant_id}/contents/{content_id}: updates a tenant-owned text item for owners, admins and editors.
+- PATCH /v1/tenants/{tenant_id}/contents/{content_id}: updates a tenant-owned content item for owners, admins and editors.
+- POST /v1/tenants/{tenant_id}/contents/with-media: validates and stores an image/video, then creates a content item and media record in the same tenant transaction.
+- GET /v1/tenants/{tenant_id}/media/{media_asset_id}/file: serves a private media file only after verifying the caller's active workspace membership.
 
 All API errors use a stable error envelope with code, safe message, retryability and correlation ID.
 
 ## Security boundaries
 
 - No passwords, refresh tokens or provider credentials are stored in this API.
+- In the current local-development architecture, Supabase Auth issues the identity token while this API uses the local PostgreSQL database for users, memberships and tenant-owned records; no Supabase Storage bucket is used for media.
 - Tenant identity is derived from the signed token and a database membership check, never a browser-supplied tenant ID.
 - User synchronization is restricted by RLS to the verified issuer+subject context.
 - The application role can update only email and display_name; it cannot change auth_subject, status or user identifiers.
@@ -79,6 +89,10 @@ All API errors use a stable error envelope with code, safe message, retryability
 - Tenant-scoped content routes use a shared transaction dependency. It verifies the signed-token user has an active membership in the requested active tenant, then sets transaction-local user and tenant context on the same connection used by the route.
 - A browser-supplied tenant ID is only a workspace locator: it is never accepted as proof of membership. Missing or inactive membership returns the same not-found response.
 - PostgreSQL forced RLS remains enabled for content and media rows. Queries also bind to the verified tenant context, and writes are restricted to owner, admin and editor roles; viewers are read-only.
-- The current library stores text drafts only. Media rows already have a tenant-scoped schema, but upload, scanning and private object access must be implemented before image/video creation or previews are enabled.
+- The content library supports text drafts and private media uploads. Supported formats are JPEG, PNG, WebP, GIF, MP4 and MOV; the API checks file signatures, rejects MIME mismatches and caps uploads at 25 MiB.
+- Local development media files are stored outside the web root under ~/.local/share/trame/media by default (override with MEDIA_STORAGE_DIR). The storage root and tenant directories use mode 0700; files use 0600. Opaque UUID object names are used instead of client filenames.
+- Media downloads pass through the tenant-authenticated API route; no public file URL is created. File responses use Cache-Control: private, no-store and X-Content-Type-Options: nosniff.
+- This filesystem backend is for local development only. It is not replicated, backed up or shared between instances. Production deployment requires a durable private object store and membership-aligned access policies before media is enabled there.
+- Image/video uploads are validated by signature and size but are not yet malware-scanned or transcoded. Do not treat arbitrary user-uploaded files as trusted content.
 
 Live WhatsApp publishing remains out of scope while the policy/legal gate is unresolved.

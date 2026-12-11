@@ -27,6 +27,9 @@ export interface ContentItem {
   status: ContentStatus
   created_at: string
   updated_at: string
+  media_asset_id: string | null
+  media_mime_type: string | null
+  media_filename: string | null
 }
 
 export interface ContentList {
@@ -77,7 +80,7 @@ async function request<T>(
   headers.set('Authorization', 'Bearer ' + session.access_token)
   headers.set('Accept', 'application/json')
 
-  if (init.body) {
+  if (init.body && !(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -157,6 +160,56 @@ export function createTenantContent(
     session,
     { method: 'POST', body: JSON.stringify(payload) },
   )
+}
+
+export function createTenantContentWithMedia(
+  session: Session,
+  tenantId: string,
+  payload: { title: string; text_body: string; file: File },
+): Promise<ContentItem> {
+  const form = new FormData()
+  form.set('title', payload.title)
+  form.set('text_body', payload.text_body)
+  form.set('file', payload.file)
+  return request<ContentItem>(
+    '/v1/tenants/' + encodeURIComponent(tenantId) + '/contents/with-media',
+    session,
+    { method: 'POST', body: form },
+  )
+}
+
+export async function downloadTenantMedia(
+  session: Session,
+  tenantId: string,
+  mediaAssetId: string,
+): Promise<Blob> {
+  const path = '/v1/tenants/' + encodeURIComponent(tenantId)
+    + '/media/' + encodeURIComponent(mediaAssetId) + '/file'
+  const headers = new Headers({
+    Authorization: 'Bearer ' + session.access_token,
+    Accept: '*/*',
+  })
+  let response: Response
+  try {
+    response = await fetch(apiBaseUrl + path, { headers })
+  } catch {
+    throw new ProductAPIError(
+      'Le serveur API ne répond pas. Vérifie que FastAPI est démarré.',
+      0,
+      'API_UNREACHABLE',
+      true,
+    )
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as APIErrorBody
+    throw new ProductAPIError(
+      body.error?.message || 'Le chargement du média a échoué (HTTP ' + response.status + ').',
+      response.status,
+      body.error?.code,
+      body.error?.retryable,
+    )
+  }
+  return response.blob()
 }
 
 export function updateTenantContent(

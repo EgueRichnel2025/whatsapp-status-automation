@@ -74,7 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.2.0",
         description=(
             "Provider-neutral product API with OIDC bearer-token verification, "
-            "user identity synchronization and tenant workspace management."
+            "tenant workspace management, text content and private media storage."
         ),
         lifespan=lifespan,
     )

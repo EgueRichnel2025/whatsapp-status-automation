@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 from uuid import UUID
 
 import psycopg
@@ -49,6 +50,7 @@ class TenantContext:
     user: CurrentUser
     role: str
     connection: psycopg.Connection
+    rollback_cleanup_paths: list[Path] = field(default_factory=list)
 
 
 def _verified_identity(
@@ -175,6 +177,15 @@ def get_tenant_context(
             retryable=True,
         )
 
+    rollback_cleanup_paths: list[Path] = []
+
+    def cleanup_uncommitted_files() -> None:
+        for path in rollback_cleanup_paths:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
     try:
         with pool.connection(timeout=3.0) as connection:
             with connection.transaction():
@@ -214,13 +225,19 @@ def get_tenant_context(
                     user=user,
                     role=str(membership[0]),
                     connection=connection,
+                    rollback_cleanup_paths=rollback_cleanup_paths,
                 )
     except APIError:
+        cleanup_uncommitted_files()
         raise
     except PoolTimeout, psycopg.Error, OSError:
+        cleanup_uncommitted_files()
         raise APIError(
             503,
             "DATABASE_UNAVAILABLE",
             "The business workspace could not be accessed.",
             retryable=True,
         ) from None
+    except BaseException:
+        cleanup_uncommitted_files()
+        raise
