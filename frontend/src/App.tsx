@@ -292,39 +292,99 @@ function WorkspaceSetup({ session, onCreated, onSignOut }: {
     }
   }
 
-  return <div className="setup-shell">
-    <header className="app-header"><Brand /><button className="text-button" onClick={onSignOut}>Se déconnecter</button></header>
-    <main className="setup-main">
-      <section className="setup-card" aria-labelledby="setup-title">
-        <div className="setup-story">
-          <span className="setup-kicker"><i /> CONFIGURATION INITIALE / 01</span>
-          <div className="setup-story-copy">
-            <h1 id="setup-title">Votre activité.<br /><em>Votre espace.</em></h1>
-            <p>Un espace de travail pour préparer, retrouver et organiser les statuts de votre entreprise.</p>
+  return (
+    <div className="workspace-setup-shell">
+      <header className="app-header workspace-setup-header">
+        <Brand />
+        <button className="text-button" onClick={onSignOut}>Se déconnecter</button>
+      </header>
+
+      <main className="workspace-setup-main">
+        <section className="workspace-setup-hero" aria-labelledby="workspace-setup-title">
+          <img
+            className="workspace-setup-photo"
+            src="/workspace-setup-photo.jpeg"
+            alt="Un commerçant prépare la photographie de ses produits avec un smartphone sur trépied."
+          />
+          <div className="workspace-setup-hero-copy">
+            <small>VOTRE ENTREPRISE · NOUVEL ESPACE</small>
+            <h1 id="workspace-setup-title">Tout commence ici.</h1>
           </div>
-          <div className="setup-details" aria-label="Informations de l’espace">
-            <div><span>01</span><section><strong>IDENTITÉ</strong><small>Le nom sous lequel votre activité sera affichée.</small></section></div>
-            <div><span>02</span><section><strong>ADRESSE DE L’ESPACE</strong><small>Un identifiant unique pour retrouver votre espace.</small></section></div>
-            <div><span>03</span><section><strong>LOCALISATION</strong><small>Afrique / Porto-Novo · UTC+1</small></section></div>
+        </section>
+
+        <section className="workspace-setup-content">
+          <aside className="workspace-setup-summary">
+            <span className="workspace-setup-count">01</span>
+            <h2>Créons votre espace de travail.</h2>
+            <p>Un nom et un identifiant suffisent pour commencer. Vous pourrez enrichir votre profil ensuite.</p>
+            <div className="workspace-setup-rule">ÉTAPE 1 SUR 1 · INFORMATIONS DE BASE</div>
+          </aside>
+
+          <div className="workspace-setup-form-panel">
+            <div className="workspace-setup-form-heading">
+              <span>INFORMATIONS DE L’ESPACE</span>
+              <b>REQUIS</b>
+            </div>
+            <form className="workspace-setup-form" onSubmit={submit}>
+              <label>
+                Nom de l’entreprise
+                <input
+                  value={name}
+                  onChange={event => {
+                    setName(event.target.value)
+                    if (!slugEdited) setSlug(slugFromName(event.target.value))
+                  }}
+                  placeholder="Ex. La Terrasse"
+                  minLength={2}
+                  maxLength={120}
+                  autoComplete="organization"
+                  required
+                />
+              </label>
+
+              <label>
+                Identifiant de l’espace
+                <input
+                  value={slug}
+                  onChange={event => {
+                    setSlugEdited(true)
+                    setSlug(slugFromName(event.target.value))
+                  }}
+                  placeholder="la-terrasse"
+                  minLength={3}
+                  maxLength={63}
+                  pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]"
+                  autoComplete="off"
+                  spellCheck={false}
+                  required
+                />
+                <small>Minuscules, chiffres et tirets. Il doit être unique.</small>
+              </label>
+
+              <div className="workspace-setup-timezone">
+                <div>
+                  <strong>VOTRE FUSEAU HORAIRE</strong>
+                  <span>Afrique / Porto-Novo (UTC+1)</span>
+                </div>
+                <b>BÉNIN</b>
+              </div>
+
+              {error && <div className="message error" role="alert">{error}</div>}
+
+              <button
+                className="workspace-setup-submit"
+                disabled={busy || name.trim().length < 2 || slug.length < 3}
+              >
+                {busy ? 'Création en cours…' : 'Créer mon espace'}
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p className="workspace-setup-foot">Vous pourrez inviter vos collaborateurs lorsque cette fonction sera disponible.</p>
           </div>
-          <div className="setup-story-footer"><span>STATUS / STUDIO</span><span>BÉNIN · 01</span></div>
-        </div>
-        <div className="setup-form-panel">
-          <div className="setup-form-top"><span>OUVRIR UN ESPACE</span><b>ÉTAPE 01</b></div>
-          <h2>Commençons par votre entreprise.</h2>
-          <p className="setup-form-lead">Renseignez les informations de base. Vous pourrez les retrouver dans votre espace de travail.</p>
-          <form className="auth-form setup-form" onSubmit={submit}>
-            <label>Nom de l’entreprise<input value={name} onChange={e => { setName(e.target.value); if (!slugEdited) setSlug(slugFromName(e.target.value)) }} placeholder="Ex. La Terrasse" minLength={2} maxLength={120} required /></label>
-            <label>Identifiant de votre espace<div className="slug-input"><input value={slug} onChange={e => { setSlugEdited(true); setSlug(slugFromName(e.target.value)) }} placeholder="la-terrasse" minLength={3} maxLength={63} pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]" required /></div><small>Minuscules, chiffres et tirets. Cet identifiant doit être unique.</small></label>
-            <div className="timezone"><span>◷</span><div><strong>Fuseau horaire</strong><small>Afrique / Porto-Novo (UTC+1)</small></div><b>BÉNIN</b></div>
-            {error && <div className="message error" role="alert">{error}</div>}
-            <button className="primary-button setup-submit" disabled={busy || name.trim().length < 2 || slug.length < 3}>{busy ? 'Création en cours…' : 'Créer mon espace'}<span>↗</span></button>
-          </form>
-          <small className="setup-foot">La gestion des membres pourra être ajoutée ensuite.</small>
-        </div>
-      </section>
-    </main>
-  </div>
+        </section>
+      </main>
+    </div>
+  )
 }
 
 function Dashboard({ session, profile, tenants, onSignOut }: {
