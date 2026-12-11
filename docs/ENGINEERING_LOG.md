@@ -137,3 +137,13 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Le `emailRedirectTo` actuel est `window.location.origin`, donc `http://127.0.0.1:5173` pendant le développement local. Cette adresse n’est accessible que depuis le même ordinateur qui exécute Vite ; un téléphone ou un autre ordinateur interprète `127.0.0.1` comme sa propre adresse locale.
 - Amélioration du parcours d’erreur : l’application lit les fragments d’erreur Supabase, les retire de l’URL et affiche une explication pour les liens déjà utilisés/expirés. L’écran connexion propose de renvoyer l’e-mail avec `supabase.auth.resend({ type: 'signup', ... })` si nécessaire.
 - Vérification navigateur avec un fragment d’erreur simulé : message explicite visible, fragment retiré de l’URL et bouton de renvoi activé après saisie d’une adresse. Aucun e-mail réel n’a été envoyé durant le test.
+
+
+## 2026-12-11 — Intégration de la maquette 02 dans React
+
+- Validation utilisateur de la maquette 02 « Accueil photo » et de son image Manus. Intégration de cette composition dans le vrai composant `WorkspaceSetup` : bandeau photographique, titre, bloc descriptif, formulaire et fuseau horaire.
+- Image ajoutée à `frontend/public/workspace-setup-photo.jpeg` (1728 × 576). Sur mobile, l'image passe au-dessus du bandeau de titre et du formulaire.
+- Comportement métier conservé : génération automatique du slug depuis le nom, édition manuelle du slug avec normalisation, contraintes HTML (longueur et motif), fuseau `Africa/Porto-Novo`, appel `createTenant(session, { name, slug, timezone })`, remontée d'erreur et état de chargement. Aucun contournement d'authentification ou d'API.
+- Vérification navigateur du balisage et des styles intégrés : bureau 1440 × 874 (bandeau 1180 × 365), vue étroite Firefox 500 × 758 (photo 488 × 250), chargement de l'image (1728 px source), dégradé du bouton conforme et aucun débordement horizontal.
+- Service worker : version du cache portée à `status-app-shell-v2`; image ajoutée au shell précaché et servie depuis ce cache. Les requêtes `/api/*` et `/auth/*` restent explicitement hors interception/caching.
+- Validation technique : `npm run build` réussi, `npm run lint` réussi avec 0 avertissement et 0 erreur, `git diff --check` réussi.
