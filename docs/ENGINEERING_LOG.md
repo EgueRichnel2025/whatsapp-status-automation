@@ -156,3 +156,14 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Retrait du texte « STATUS / STUDIO » du composant de marque partagé et du pied de l'écran de connexion. Le symbole géométrique existant reste provisoire jusqu'au choix du véritable logo.
 - Nettoyage des maquettes non retenues et du prompt photo : aucun nom de marque présumé.
 - Nouveau prompt Manus BRAND_PROMPT.md : demande uniquement un symbole autonome, sans lettres, mots ni nom inventé. Le nom commercial est explicitement indiqué comme non défini.
+
+## 2026-12-11 — Workspace synchronization outage and recovery
+
+- User screenshot showed the authenticated session shell followed by the generic message `La requête n’a pas abouti.`
+- Traced the frontend request path: `VITE_PRODUCT_API_URL=/api`; Vite dev/preview proxy forwards `/api/*` to `http://127.0.0.1:8000` after removing the `/api` prefix.
+- Evidence of root cause: no process was listening on `127.0.0.1:8000`; direct `/health/live` connection was refused and the same request through Vite returned `502 Bad Gateway`. PostgreSQL was accepting connections. The private backend environment file existed under `~/.config/whatsapp-status-automation/backend.env` with mode `600`; database and Supabase OIDC settings were present.
+- Recovery: started Uvicorn using the private environment file and the project's `backend/.venv`. Direct `/health/live` returned HTTP 200; `/health/ready` returned HTTP 200 with `database=reachable`; Vite-proxied `/api/health/live` returned HTTP 200.
+- Reopened the frontend with the existing browser origin/session. Backend access logs then confirmed authenticated `GET /v1/me` and `GET /v1/tenants` each returned HTTP 200. The session, identity synchronization and tenant lookup therefore succeeded; no account reset or re-registration was needed.
+- Preventive frontend improvement: if a proxy returns 502/503/504 without the API's JSON error envelope, the client now reports the HTTP status and reminds the developer to start FastAPI on port 8000 instead of displaying only a generic failure.
+- Added root README instructions to start the backend and frontend in separate terminals and to check the live/readiness probes.
+- Operational note: FastAPI is a separate local process and must be running whenever the frontend needs authenticated workspace data. The API process was restarted for this session; no system-wide service or automatic boot unit was installed.

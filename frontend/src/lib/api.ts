@@ -68,8 +68,11 @@ async function request<T>(
 
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as APIErrorBody
+    const fallbackMessage = response.status === 502 || response.status === 503 || response.status === 504
+      ? `Le serveur API est indisponible (HTTP ${response.status}). Vérifie que FastAPI fonctionne sur le port 8000.`
+      : `La requête a échoué côté serveur (HTTP ${response.status}).`
     throw new ProductAPIError(
-      body.error?.message || 'La requête n’a pas abouti.',
+      body.error?.message || fallbackMessage,
       response.status,
       body.error?.code,
       body.error?.retryable,

@@ -33,6 +33,26 @@ WhatsApp Status publishing must be validated before the product architecture dep
 
 We will run a controlled proof of feasibility with a dedicated test account, review the applicable terms, and document reliability and security findings. We will not use customer accounts for early experiments.
 
+## Local development
+
+The browser client and the Product API are separate processes. Start both services; the Vite `/api` proxy forwards requests to FastAPI on `127.0.0.1:8000`.
+
+**Terminal 1 — Product API:**
+
+```bash
+cd backend
+.venv/bin/uvicorn --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/whatsapp-status-automation/backend.env" whatsapp_status_api.main:app --app-dir src --reload --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 — frontend:**
+
+```bash
+cd frontend
+npm run dev
+```
+
+For a production build preview, use `npm run preview` instead of `npm run dev`; keep the FastAPI process running. Check `http://127.0.0.1:8000/health/live` and `/health/ready` if workspace synchronization fails. A stopped API causes the Vite proxy to return `502 Bad Gateway`.
+
 ## Repository map
 
 - `docs/PRODUCT_BRIEF.md` — problem, users, scope, and product requirements.
