@@ -7,6 +7,7 @@ import psycopg
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import errors
+from psycopg_pool import PoolTimeout
 
 from whatsapp_status_api.auth import (
     IdentityProviderUnavailable,
@@ -40,6 +41,14 @@ class CurrentUser:
     email: str
     display_name: str | None
     status: str
+
+
+@dataclass(frozen=True, slots=True)
+class TenantContext:
+    tenant_id: UUID
+    user: CurrentUser
+    role: str
+    connection: psycopg.Connection
 
 
 def _verified_identity(
@@ -134,7 +143,7 @@ def get_current_user(
             "IDENTITY_EMAIL_CONFLICT",
             "This email address is already associated with another identity.",
         ) from None
-    except psycopg.Error, OSError:
+    except PoolTimeout, psycopg.Error, OSError:
         raise APIError(
             503,
             "DATABASE_UNAVAILABLE",
@@ -149,3 +158,69 @@ def get_current_user(
         display_name=identity.display_name,
         status=str(user_status),
     )
+
+
+def get_tenant_context(
+    tenant_id: UUID,
+    request: Request,
+    user: CurrentUser = Depends(get_current_user),
+):
+    """Open a tenant transaction only after verifying the user's active membership."""
+    pool = getattr(request.app.state, "db_pool", None)
+    if pool is None:
+        raise APIError(
+            503,
+            "DATABASE_UNAVAILABLE",
+            "The database is not configured.",
+            retryable=True,
+        )
+
+    try:
+        with pool.connection(timeout=3.0) as connection:
+            with connection.transaction():
+                connection.execute(
+                    "SELECT set_config('app.user_id', %s, true)",
+                    (str(user.id),),
+                )
+                connection.execute(
+                    "SELECT set_config('app.auth_subject', %s, true)",
+                    (user.auth_subject,),
+                )
+                membership = connection.execute(
+                    """
+                    SELECT tm.role, t.status
+                    FROM public.tenant_memberships AS tm
+                    JOIN public.tenants AS t ON t.id = tm.tenant_id
+                    WHERE tm.tenant_id = %s
+                      AND tm.user_id = %s
+                      AND tm.status = 'active'
+                    """,
+                    (str(tenant_id), str(user.id)),
+                ).fetchone()
+
+                if membership is None or str(membership[1]) != "active":
+                    raise APIError(
+                        404,
+                        "TENANT_NOT_FOUND",
+                        "This business workspace was not found.",
+                    )
+
+                connection.execute(
+                    "SELECT set_config('app.tenant_id', %s, true)",
+                    (str(tenant_id),),
+                )
+                yield TenantContext(
+                    tenant_id=tenant_id,
+                    user=user,
+                    role=str(membership[0]),
+                    connection=connection,
+                )
+    except APIError:
+        raise
+    except PoolTimeout, psycopg.Error, OSError:
+        raise APIError(
+            503,
+            "DATABASE_UNAVAILABLE",
+            "The business workspace could not be accessed.",
+            retryable=True,
+        ) from None

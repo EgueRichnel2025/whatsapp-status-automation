@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import datetime
+from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class CurrentUserResponse(BaseModel):
@@ -45,3 +47,63 @@ class TenantResponse(BaseModel):
     timezone: str
     role: str
     status: str = "active"
+
+
+ContentStatus = Literal["draft", "active", "archived"]
+
+
+class ContentCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=120)
+    text_body: str = Field(min_length=1, max_length=10_000)
+
+    @field_validator("title", "text_body")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This field must not be empty.")
+        return cleaned
+
+
+class ContentUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    text_body: str | None = Field(default=None, min_length=1, max_length=10_000)
+    status: ContentStatus | None = None
+
+    @field_validator("title", "text_body")
+    @classmethod
+    def strip_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This field must not be empty.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def require_at_least_one_change(self) -> ContentUpdateRequest:
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided.")
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Provided fields must not be null.")
+        return self
+
+
+class ContentResponse(BaseModel):
+    content_id: UUID
+    title: str
+    text_body: str
+    status: ContentStatus
+    created_at: datetime
+    updated_at: datetime
+
+
+class ContentListResponse(BaseModel):
+    items: list[ContentResponse]
+    total: int
+    limit: int
+    offset: int

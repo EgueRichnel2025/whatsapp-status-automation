@@ -61,6 +61,9 @@ Run the API:
 - GET /v1/me: verifies the bearer token, synchronizes the OIDC identity and returns the current user.
 - GET /v1/tenants: lists active business memberships for the authenticated user.
 - POST /v1/tenants: atomically creates a business and makes the creator its owner.
+- GET /v1/tenants/{tenant_id}/contents: lists text content for an active workspace member, with status filters, search and pagination.
+- POST /v1/tenants/{tenant_id}/contents: creates a text draft for owners, admins and editors.
+- PATCH /v1/tenants/{tenant_id}/contents/{content_id}: updates a tenant-owned text item for owners, admins and editors.
 
 All API errors use a stable error envelope with code, safe message, retryability and correlation ID.
 
@@ -73,6 +76,9 @@ All API errors use a stable error envelope with code, safe message, retryability
 - Tenant creation is exposed through a narrow SECURITY DEFINER database function that verifies the current authenticated user, creates the tenant and its owner membership atomically, and is executable only by the application role.
 - The normal API database identity must not own tables, be a superuser or have BYPASSRLS.
 - The API sets custom transaction-local PostgreSQL context only after JWT verification. These settings are trusted application context, not a cryptographic boundary against a fully compromised API database credential.
-- Business data endpoints requiring a selected tenant remain disabled until the shared tenant-transaction dependency is added and tested.
+- Tenant-scoped content routes use a shared transaction dependency. It verifies the signed-token user has an active membership in the requested active tenant, then sets transaction-local user and tenant context on the same connection used by the route.
+- A browser-supplied tenant ID is only a workspace locator: it is never accepted as proof of membership. Missing or inactive membership returns the same not-found response.
+- PostgreSQL forced RLS remains enabled for content and media rows. Queries also bind to the verified tenant context, and writes are restricted to owner, admin and editor roles; viewers are read-only.
+- The current library stores text drafts only. Media rows already have a tenant-scoped schema, but upload, scanning and private object access must be implemented before image/video creation or previews are enabled.
 
 Live WhatsApp publishing remains out of scope while the policy/legal gate is unresolved.

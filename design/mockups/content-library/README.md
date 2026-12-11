@@ -27,6 +27,9 @@ Puis ouvrir :
 
 Ces maquettes sont indépendantes de React, FastAPI et PostgreSQL. Les contenus sont fictifs ; aucune donnée n’est enregistrée et aucune publication WhatsApp n’est exécutée.
 
-## Décision attendue
 
-La maquette choisie sera notée dans `SELECTION.md`. L’intégration réelle ne commencera qu’après validation de l’interface et définition du contrat de stockage des contenus et médias.
+## État de l’intégration
+
+L’option 01 (galerie visuelle) a été sélectionnée et intégrée dans React. La bibliothèque charge les contenus de l’espace actif depuis l’API, avec recherche, filtres, création et modification de brouillons texte.
+
+Les exemples fictifs de ces fichiers HTML restent des démonstrations visuelles indépendantes. L’application réelle n’affiche pas ces exemples. Les imports et aperçus d’images/vidéos ne sont pas encore activés : ils attendent la mise en place du stockage privé, des autorisations d’accès et du contrôle des fichiers.

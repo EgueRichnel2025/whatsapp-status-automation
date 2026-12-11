@@ -9,6 +9,7 @@ import {
   type Tenant,
 } from './lib/api'
 import { supabase, supabaseConfigReady } from './lib/supabase'
+import { ContentLibrary } from './ContentLibrary'
 import './App.css'
 
 type InstallPromptEvent = Event & {
@@ -396,6 +397,7 @@ function Dashboard({ session, profile, tenants, onSignOut }: {
   const [slugEdited, setSlugEdited] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [activeView, setActiveView] = useState<'overview' | 'contents'>('overview')
 
   const active = spaces[0]
   const displayName = profile.display_name || String(session.user.user_metadata?.display_name || profile.email)
@@ -421,20 +423,23 @@ function Dashboard({ session, profile, tenants, onSignOut }: {
   return <div className="dashboard-shell">
     <aside className="side-panel">
       <Brand variant="light" /><span className="side-caption">MENU PRINCIPAL</span>
-      <div className="nav-item selected"><span>01</span> Vue générale</div>
-      <div className="nav-item disabled"><span>02</span> Contenus <small>À VENIR</small></div>
+      <button type="button" className={activeView === 'overview' ? 'nav-item selected' : 'nav-item'} onClick={() => setActiveView('overview')}><span>01</span> Vue générale</button>
+      <button type="button" className={activeView === 'contents' ? 'nav-item selected' : 'nav-item'} onClick={() => setActiveView('contents')}><span>02</span> Contenus</button>
       <div className="nav-item disabled"><span>03</span> Calendrier <small>À VENIR</small></div>
       <div className="nav-item disabled"><span>04</span> Publications <small>À VENIR</small></div>
       <div className="side-bottom"><div className="user-row"><span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span><div><strong>{displayName}</strong><small>{profile.email}</small></div></div><button className="text-button" onClick={onSignOut}>Se déconnecter</button></div>
     </aside>
     <main className="dashboard-main">
-      <header className="dashboard-bar"><span>ESPACE / <strong>{active.name}</strong></span><span className="online"><i /> COMPTE CONNECTÉ</span></header>
+      <header className="dashboard-bar"><span>ESPACE / <strong>{active.name}</strong>{activeView === 'contents' ? ' / CONTENUS' : ''}</span><span className="online"><i /> COMPTE CONNECTÉ</span></header>
+      {activeView === 'contents' ? (
+        <ContentLibrary session={session} tenantId={active.tenant_id} tenantName={active.name} canEdit={["owner", "admin", "editor"].includes(active.role)} />
+      ) : (
       <div className="dashboard-content">
         <div className="welcome"><div><span className="eyebrow">VOTRE ESPACE DE TRAVAIL / 01</span><h1>Bonjour{displayName ? ', ' + displayName.split(' ')[0] : ''}.</h1><p>Voici où en est votre atelier.</p></div><InstallButton /></div>
         <section className="business-card"><div className="business-symbol"><img src="/brand/svg/trame-symbol-light.svg" alt="" /></div><div><span>ESPACE ACTIF</span><h2>{active.name}</h2><p>{active.slug} <span>·</span> {active.timezone}</p></div><b>{active.role === 'owner' ? 'PROPRIÉTAIRE' : active.role.toUpperCase()}</b></section>
         <div className="section-title"><div><span className="eyebrow">VOTRE ATELIER</span><h2>La suite du travail.</h2><p>Les prochains outils prendront place ici.</p></div></div>
         <div className="module-list">
-          <article className="module-row"><span className="module-index">01</span><div><h3>Bibliothèque de contenus</h3><p>Retrouver textes, images et vidéos au même endroit.</p></div><small>EN PRÉPARATION</small></article>
+          <article className="module-row"><span className="module-index">01</span><div><h3>Bibliothèque de contenus</h3><p>Retrouver vos brouillons texte et préparer les futurs visuels.</p></div><button type="button" className="library-open-link" onClick={() => setActiveView("contents")}>OUVRIR →</button></article>
           <article className="module-row"><span className="module-index">02</span><div><h3>Calendrier éditorial</h3><p>Poser les idées et organiser les prochaines dates.</p></div><small>EN PRÉPARATION</small></article>
           <article className="module-row"><span className="module-index">03</span><div><h3>Comptes et publications</h3><p>Suivre les connexions et les actions disponibles.</p></div><small>EN ATTENTE</small></article>
         </div>
@@ -443,6 +448,7 @@ function Dashboard({ session, profile, tenants, onSignOut }: {
         <div className="dashboard-actions"><span>Un espace sécurisé pour votre activité.</span><button className="text-button" onClick={() => setAdding(value => !value)}>{adding ? 'Fermer' : '+ Ajouter un espace'}</button></div>
         {adding && <form className="add-space" onSubmit={addSpace}><label>Nom<input value={name} onChange={e => { setName(e.target.value); if (!slugEdited) setSlug(slugFromName(e.target.value)) }} required /></label><label>Identifiant<input value={slug} onChange={e => { setSlugEdited(true); setSlug(slugFromName(e.target.value)) }} required minLength={3} pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]" /></label><button className="primary-button" disabled={busy}>{busy ? 'Création…' : 'Créer'}</button>{error && <div className="message error">{error}</div>}</form>}
       </div>
+      )}
     </main>
   </div>
 }

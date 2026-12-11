@@ -18,6 +18,33 @@ export interface Tenant {
   status: string
 }
 
+export type ContentStatus = 'draft' | 'active' | 'archived'
+
+export interface ContentItem {
+  content_id: string
+  title: string
+  text_body: string
+  status: ContentStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface ContentList {
+  items: ContentItem[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface ContentCreatePayload {
+  title: string
+  text_body: string
+}
+
+export type ContentUpdatePayload = Partial<ContentCreatePayload> & {
+  status?: ContentStatus
+}
+
 interface APIErrorBody {
   error?: {
     code?: string
@@ -102,4 +129,45 @@ export function createTenant(
     method: 'POST',
     body: JSON.stringify(payload),
   })
+}
+
+export function listTenantContents(
+  session: Session,
+  tenantId: string,
+  options: { status?: ContentStatus; q?: string; limit?: number; offset?: number } = {},
+): Promise<ContentList> {
+  const params = new URLSearchParams()
+  if (options.status) params.set('status', options.status)
+  if (options.q?.trim()) params.set('q', options.q.trim())
+  params.set('limit', String(options.limit ?? 60))
+  params.set('offset', String(options.offset ?? 0))
+  return request<ContentList>(
+    `/v1/tenants/${encodeURIComponent(tenantId)}/contents?${params.toString()}`,
+    session,
+  )
+}
+
+export function createTenantContent(
+  session: Session,
+  tenantId: string,
+  payload: ContentCreatePayload,
+): Promise<ContentItem> {
+  return request<ContentItem>(
+    `/v1/tenants/${encodeURIComponent(tenantId)}/contents`,
+    session,
+    { method: 'POST', body: JSON.stringify(payload) },
+  )
+}
+
+export function updateTenantContent(
+  session: Session,
+  tenantId: string,
+  contentId: string,
+  payload: ContentUpdatePayload,
+): Promise<ContentItem> {
+  return request<ContentItem>(
+    `/v1/tenants/${encodeURIComponent(tenantId)}/contents/${encodeURIComponent(contentId)}`,
+    session,
+    { method: 'PATCH', body: JSON.stringify(payload) },
+  )
 }
