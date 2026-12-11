@@ -1,21 +1,24 @@
-# Sélection en cours — Bibliothèque de contenus
+# Sélection validée — Bibliothèque de contenus TRAME
 
 - Fonctionnalité : bibliothèque de contenus de l’espace professionnel.
-- Statut : trois propositions HTML réalisées ; aucune direction n’est encore choisie.
-- Option 01 — Galerie : privilégie la reconnaissance visuelle des créations.
-- Option 02 — Registre : privilégie le tri, les dates, les formats et la gestion d’une bibliothèque volumineuse.
-- Option 03 — Atelier : privilégie l’aperçu vertical d’un contenu pendant la navigation dans la bibliothèque.
-- Données visibles : exemples fictifs de démonstration inspirés du contexte Pop’s Food ; elles ne proviennent pas de la base de données.
-- Interactions : recherche, filtres, ouverture du formulaire de démonstration et sélection/prévisualisation dans l’option 03. Aucune action ne persiste.
-- Palette : identité officielle TRAME (`#10271D`, `#13A46C`, `#80BD25`, `#C4D51A`, ivoire `#F4F1E9`).
-- Intégration React : interdite avant validation explicite d’une maquette.
+- Option retenue : **Option 01 — La galerie visuelle** (`option-01-grille.html`).
+- Décision utilisateur : l’utilisateur a choisi explicitement l’option 1 le 11 décembre 2026.
+- Direction : les aperçus des créations sont prioritaires ; les cartes montrent le visuel, le titre, le format et l’état du contenu.
+- Interactions prévues : recherche, filtres par état, ouverture d’un contenu et création d’un nouveau contenu.
+- Données de la maquette : exemples fictifs de démonstration, pas de données de production.
+- Palette : identité TRAME (`#10271D`, `#13A46C`, `#80BD25`, `#C4D51A`, ivoire `#F4F1E9`).
 
-## Critères à valider avant intégration
+## Intégration : garde-fous techniques
 
-1. Organisation générale de la bibliothèque et densité d’information.
-2. Priorité accordée à l’aperçu du visuel ou aux métadonnées.
-3. Parcours « Nouveau contenu » et informations demandées à la création.
-4. Présentation des états (brouillon, prêt, archivé) et actions associées.
-5. Comportement sur écran mobile.
+Le schéma PostgreSQL prévoit déjà `content_items` et `media_assets`, mais l’API actuelle n’expose pas encore les opérations de bibliothèque. Le README backend indique que les routes métier tenant-scoped restent bloquées jusqu’à l’ajout et aux tests de la dépendance de transaction tenant.
 
-Après choix, mettre à jour ce fichier avec l’option retenue et les ajustements demandés.
+Ne pas afficher des créations fictives comme si elles étaient enregistrées. Ne pas activer de faux boutons de publication WhatsApp. L’intégration doit commencer par la frontière de sécurité tenant, les routes de lecture/création, puis le stockage privé des médias et enfin l’interface React.
+
+## Contrôles avant mise en production
+
+1. Authentification vérifiée côté API et appartenance active au tenant vérifiée à chaque requête.
+2. Aucun `tenant_id` fourni par le navigateur n’est considéré comme preuve d’accès.
+3. Les médias sont stockés dans un bucket privé avec des clés opaques tenant-scoped.
+4. Les contenus et médias sont persistés et isolés entre entreprises.
+5. Les tests couvrent l’accès autorisé, l’accès inter-tenant interdit, les erreurs et les limites de fichiers.
+6. La publication WhatsApp reste désactivée tant que les conditions techniques et contractuelles ne sont pas validées.
