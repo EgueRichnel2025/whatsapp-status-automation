@@ -1,5 +1,5 @@
-const CACHE_NAME = 'status-app-shell-v1'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png']
+const CACHE_NAME = 'status-app-shell-v2'
+const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png', '/workspace-setup-photo.jpeg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -31,6 +31,13 @@ self.addEventListener('fetch', (event) => {
         const cached = await caches.match('/')
         return cached || Response.error()
       }),
+    )
+    return
+  }
+
+  if (APP_SHELL.includes(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request)),
     )
     return
   }
