@@ -6,10 +6,11 @@
   --muted: #777168;
   --line: #c9c1b5;
   --line-dark: #46433d;
-  --signal: #ed4f30;
-  --signal-dark: #c83d25;
-  --signal-wash: #f5d9d0;
-  --olive: #54634c;
+  --signal: #13A46C;
+  --signal-dark: #0E7C50;
+  --signal-wash: #E3F3EA;
+  --olive: #80BD25;
+  --danger: #B94C3C;
   font-family: Arial, Helvetica, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -92,7 +93,7 @@ button:disabled { cursor: wait; opacity: .58; }
 .primary-button > span { color: var(--signal); font: 400 19px/1 Georgia, serif; }
 .primary-button:hover:not(:disabled) > span { color: var(--paper-light); }
 .message { padding: 11px 12px; font-size: 11px; line-height: 1.6; }
-.message.error { color: #9b3425; border-left: 3px solid var(--signal); background: #f6e2dc; }
+.message.error { color: #9b3425; border-left: 3px solid var(--danger); background: #f6e2dc; }
 .message.success { color: #375238; border-left: 3px solid #617e5a; background: #e9eee2; }
 .privacy-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 25px; padding-top: 14px; border-top: 1px solid var(--line); color: #777166; }
 .privacy-note > span { color: var(--signal); font: 400 17px Georgia, serif; }
@@ -304,7 +305,7 @@ button:disabled { cursor: wait; opacity: .58; }
   display: inline-flex; align-items: center; align-self: flex-start; gap: 8px;
   min-height: 24px; color: #fff; font-size: 14px; line-height: 1.4; cursor: pointer;
 }
-.remember-row input { width: 17px; height: 17px; margin: 0; accent-color: #b7d61a; }
+.remember-row input { width: 17px; height: 17px; margin: 0; accent-color: #C4D51A; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0,0,0,0); white-space: nowrap; border: 0;
@@ -338,7 +339,7 @@ button:disabled { cursor: wait; opacity: .58; }
   color: #fff; font-size: 11px; letter-spacing: .035em;
 }
 .auth-glass .install-button { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.48); color: #fff; background: transparent; font-size: 11px; }
-.auth-glass .install-button span { color: #e2ed91; }
+.auth-glass .install-button span { color: #C4D51A; }
 .auth-glass .ios-install-note { max-width: 205px; padding: 0; border: 0; color: #fff; font-size: 11px; }
 @media (max-width: 520px) {
   .auth-page { min-height: 100svh; padding: 18px 14px; background-position: center; }
@@ -385,9 +386,9 @@ button:disabled { cursor: wait; opacity: .58; }
 }
 .setup-shell .brand { color: #fff; }
 .setup-shell .brand-caption { color: rgba(255, 255, 255, .7); }
-.setup-shell .mark { color: #d1e64a; }
+.setup-shell .mark { color: #C4D51A; }
 .setup-shell .text-button { color: #fff; font-size: 12px; }
-.setup-shell .text-button:hover { color: #d1e64a; border-bottom-color: #d1e64a; }
+.setup-shell .text-button:hover { color: #C4D51A; border-bottom-color: #C4D51A; }
 .setup-main {
   min-height: calc(100svh - 76px);
   display: grid;
@@ -438,7 +439,7 @@ button:disabled { cursor: wait; opacity: .58; }
   letter-spacing: .1em;
 }
 .setup-kicker { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, .84); }
-.setup-kicker i { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #d1e64a; box-shadow: 0 0 14px rgba(209, 230, 74, .55); }
+.setup-kicker i { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #C4D51A; box-shadow: 0 0 14px rgba(209, 230, 74, .55); }
 .setup-story-copy { position: relative; z-index: 1; margin: auto 0; }
 .setup-story-copy h1 {
   margin: 30px 0 20px;
@@ -446,11 +447,11 @@ button:disabled { cursor: wait; opacity: .58; }
   font: 400 clamp(48px, 5vw, 66px)/.98 Georgia, 'Times New Roman', serif;
   letter-spacing: -.055em;
 }
-.setup-story-copy h1 em { color: #d1e64a; font-weight: 400; }
+.setup-story-copy h1 em { color: #C4D51A; font-weight: 400; }
 .setup-story-copy p { max-width: 380px; margin: 0; color: rgba(255, 255, 255, .9); font-size: 15px; line-height: 1.75; }
 .setup-details { position: relative; z-index: 1; display: grid; }
 .setup-details > div { display: flex; align-items: flex-start; gap: 16px; padding: 15px 0; border-top: 1px solid rgba(255, 255, 255, .2); }
-.setup-details > div > span { color: #d1e64a; font: 400 17px Georgia, serif; }
+.setup-details > div > span { color: #C4D51A; font: 400 17px Georgia, serif; }
 .setup-details section { display: grid; gap: 5px; }
 .setup-details strong { color: #fff; font-size: 9px; }
 .setup-details small { color: rgba(255, 255, 255, .76); font-size: 12px; line-height: 1.45; }
@@ -529,15 +530,15 @@ button:disabled { cursor: wait; opacity: .58; }
 
 /* Dashboard hierarchy and contrast */
 .dashboard-shell { grid-template-columns: 258px minmax(0, 1fr); background: #f2f1e9; }
-.side-panel { padding: 29px 21px 20px; background: #10291e; }
+.side-panel { padding: 29px 21px 20px; background: #10271D; }
 .side-panel .brand { color: #fff; }
 .side-panel .brand-caption { color: rgba(255,255,255,.66); }
-.side-panel .mark { color: #d1e64a; }
+.side-panel .mark { color: #C4D51A; }
 .side-caption { margin: 58px 8px 18px; color: rgba(255,255,255,.55); font-size: 10px; }
 .nav-item { min-height: 54px; gap: 13px; font-size: 13px; }
 .nav-item > span { width: 21px; color: #a7b19f; font-size: 11px; }
-.nav-item.selected { border-left-color: #d1e64a; color: #fff; background: rgba(255,255,255,.1); }
-.nav-item.selected > span { color: #d1e64a; }
+.nav-item.selected { border-left-color: #C4D51A; color: #fff; background: rgba(255,255,255,.1); }
+.nav-item.selected > span { color: #C4D51A; }
 .nav-item.disabled { color: rgba(255,255,255,.52); }
 .nav-item small { color: rgba(255,255,255,.44); font-size: 8px; }
 .side-bottom { border-top-color: rgba(255,255,255,.2); }
@@ -560,7 +561,7 @@ button:disabled { cursor: wait; opacity: .58; }
   border: 1px solid rgba(255,255,255,.4);
   border-radius: 18px;
   color: #fff;
-  background-color: #10291e;
+  background-color: #10271D;
   background-image: linear-gradient(100deg, rgba(7, 25, 15, .86), rgba(12, 38, 23, .55)), url('/login-landscape.jpg');
   background-position: center 48%;
   background-size: cover;
@@ -571,10 +572,10 @@ button:disabled { cursor: wait; opacity: .58; }
 .welcome h1 { margin: 16px 0 10px; color: #fff; font-size: clamp(42px, 4.5vw, 59px); }
 .welcome p { color: rgba(255,255,255,.86); font-size: 15px; }
 .welcome .install-button { position: relative; z-index: 1; color: #fff; border-bottom-color: rgba(255,255,255,.62); font-size: 12px; }
-.welcome .install-button span { color: #d1e64a; }
+.welcome .install-button span { color: #C4D51A; }
 .welcome .ios-install-note { color: #fff; border-color: rgba(255,255,255,.4); }
 .business-card { gap: 20px; padding: 24px 23px; border: 1px solid #dedfd5; border-radius: 13px; background: #fff; box-shadow: 0 8px 22px rgba(27, 39, 24, .04); }
-.business-symbol { width: 52px; height: 52px; background: #153b29; color: #d1e64a; font-size: 18px; }
+.business-symbol { width: 52px; height: 52px; background: #10271D; color: #C4D51A; font-size: 18px; }
 .business-card > div:nth-child(2) > span { color: #6d7769; font-size: 9px; }
 .business-card h2 { margin: 7px 0 5px; font-size: 25px; }
 .business-card p { color: #70796d; font-size: 11px; }

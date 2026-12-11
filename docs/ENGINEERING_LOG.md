@@ -167,3 +167,11 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Preventive frontend improvement: if a proxy returns 502/503/504 without the API's JSON error envelope, the client now reports the HTTP status and reminds the developer to start FastAPI on port 8000 instead of displaying only a generic failure.
 - Added root README instructions to start the backend and frontend in separate terminals and to check the live/readiness probes.
 - Operational note: FastAPI is a separate local process and must be running whenever the frontend needs authenticated workspace data. The API process was restarted for this session; no system-wide service or automatic boot unit was installed.
+
+## 2026-12-11 — Dashboard accent alignment with TRAME palette
+
+- Reviewed the user's latest dashboard screenshot after workspace synchronization recovered. The business card for `Pop's Food` still showed a vermilion left rule and a vermilion separator dot, inherited from the earlier editorial UI palette.
+- Updated the shared accent tokens from vermilion to TRAME green: primary `#13A46C`, dark `#0E7C50`, wash `#E3F3EA`; the `--olive` token now uses the approved secondary green `#80BD25`.
+- Kept semantic error feedback red through a separate `--danger` token so an error state is not mistaken for a brand accent.
+- Replaced legacy lime shades in dashboard/navigation details with the official `#C4D51A`, and aligned the dark dashboard surfaces with `#10271D`.
+- This is a styling-only adjustment: no page structure, authentication, database or API behavior was changed.
