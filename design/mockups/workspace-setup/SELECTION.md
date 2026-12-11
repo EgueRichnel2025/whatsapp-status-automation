@@ -2,9 +2,8 @@
 
 - Page concernée : création du premier espace professionnel.
 - Maquette retenue : **02 — Accueil photo**.
-- Photographie reçue de Manus : `assets/status-studio-content-creation.jpeg`.
-- Description du visuel : un commerçant prépare la photographie de ses produits avec un smartphone vertical installé sur trépied, sur le comptoir de son commerce.
-- Image source : 1728 × 576 pixels, ratio 3:1.
-- Intégration de maquette : photo pleine largeur au-dessus du formulaire ; bandeau de 365 px sur desktop. Le titre est posé sur la partie gauche plus sombre. Sur mobile, photo puis titre dans un bandeau séparé pour garder l'action et le sujet visibles.
-- Contrôle Firefox : desktop 1440 × 874 (image 1180 × 365), vue étroite 500 × 758 (image 488 × 250). Aucun débordement horizontal.
-- L'application React n'a pas été modifiée. Étape suivante : recueillir les retours sur la maquette 02 et ses proportions, avant toute intégration réelle.
+- Photographie : `assets/status-studio-content-creation.jpeg`.
+- Palette commune avec le login : panneau/voile vert très profond `rgba(12,24,17,...)` et `#10271D`, bouton vert dégradé `#C4D51A → #80BD25 → #13A46C`, accent vert `#13A46C`, textes clairs et surfaces ivoire `#F4F1E9` / blanc.
+- Aucun accent terracotta ne subsiste dans la maquette 02.
+- Bandeau desktop : photo 365 px, sujet à droite et zone de titre assombrie à gauche. Sur mobile, photo puis titre pour conserver la lisibilité de la scène.
+- Cette maquette reste indépendante de l'application React jusqu'à validation finale.
