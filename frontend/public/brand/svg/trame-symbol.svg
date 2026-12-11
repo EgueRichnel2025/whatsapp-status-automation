@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><mask id="negative-space" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+<rect x="0" y="0" width="400" height="400" fill="white"/>
+<path d="M184 128L216 160" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+<path d="M184 168L216 200" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+<path d="M184 208L216 240" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+</mask></defs><g mask="url(#negative-space)" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+<path d="M48 72H160L232 144L164 212V332" stroke="#10271D" stroke-width="25"/>
+<path d="M48 112H148L220 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M48 152H136L208 224V332" stroke="#C4D51A" stroke-width="25"/>
+<path d="M352 72H240L168 144L236 212V332" stroke="#10271D" stroke-width="25"/>
+<path d="M352 112H252L180 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M352 152H264L192 224V332" stroke="#C4D51A" stroke-width="25"/>
+<!-- foreground strands restore the intended over/under hierarchy -->
+<path d="M48 112H148L220 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M352 152H264L192 224V332" stroke="#C4D51A" stroke-width="25"/>
+</g></svg>

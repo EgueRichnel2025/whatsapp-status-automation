@@ -116,15 +116,16 @@ function InstallButton() {
   )
 }
 
-function Mark() {
-  return <span className="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
-    <rect width="32" height="32" fill="currentColor" />
-    <path d="M8 9H24M8 15.5H19M8 22H24" stroke="#F5F0E7" strokeWidth="2" strokeLinecap="square" />
-  </svg></span>
-}
-
-function Brand() {
-  return <div className="brand brand-mark-only" aria-label="Symbole provisoire — nom de marque à définir"><Mark /></div>
+function Brand({ variant = 'dark', className = '' }: {
+  variant?: 'dark' | 'light'
+  className?: string
+}) {
+  const logo = variant === 'light'
+    ? '/brand/svg/trame-horizontal-light.svg'
+    : '/brand/svg/trame-horizontal.svg'
+  return <div className={`brand brand-logo ${className}`.trim()}>
+    <img src={logo} alt="TRAME" />
+  </div>
 }
 
 function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) => void }) {
@@ -199,6 +200,7 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
   return (
     <main className="auth-page">
       <section className="auth-glass" aria-labelledby="auth-title">
+        <Brand variant="light" className="auth-brand" />
         <header className="auth-heading">
           <h1 id="auth-title">{mode === 'signin' ? 'Connexion' : 'Créer un compte'}</h1>
           <p>{mode === 'signin' ? 'Bienvenue. Connectez-vous à votre espace.' : 'Quelques informations pour ouvrir votre espace.'}</p>
@@ -300,6 +302,7 @@ function WorkspaceSetup({ session, onCreated }: {
             alt="Un commerçant prépare la photographie de ses produits avec un smartphone sur trépied."
           />
           <div className="workspace-setup-hero-copy">
+            <Brand variant="light" className="workspace-setup-brand" />
             <small>VOTRE ENTREPRISE · NOUVEL ESPACE</small>
             <h1 id="workspace-setup-title">Tout commence ici.</h1>
           </div>
@@ -417,7 +420,7 @@ function Dashboard({ session, profile, tenants, onSignOut }: {
 
   return <div className="dashboard-shell">
     <aside className="side-panel">
-      <Brand /><span className="side-caption">MENU PRINCIPAL</span>
+      <Brand variant="light" /><span className="side-caption">MENU PRINCIPAL</span>
       <div className="nav-item selected"><span>01</span> Vue générale</div>
       <div className="nav-item disabled"><span>02</span> Contenus <small>À VENIR</small></div>
       <div className="nav-item disabled"><span>03</span> Calendrier <small>À VENIR</small></div>
@@ -428,7 +431,7 @@ function Dashboard({ session, profile, tenants, onSignOut }: {
       <header className="dashboard-bar"><span>ESPACE / <strong>{active.name}</strong></span><span className="online"><i /> COMPTE CONNECTÉ</span></header>
       <div className="dashboard-content">
         <div className="welcome"><div><span className="eyebrow">VOTRE ESPACE DE TRAVAIL / 01</span><h1>Bonjour{displayName ? ', ' + displayName.split(' ')[0] : ''}.</h1><p>Voici où en est votre atelier.</p></div><InstallButton /></div>
-        <section className="business-card"><div className="business-symbol">S/</div><div><span>ESPACE ACTIF</span><h2>{active.name}</h2><p>{active.slug} <span>·</span> {active.timezone}</p></div><b>{active.role === 'owner' ? 'PROPRIÉTAIRE' : active.role.toUpperCase()}</b></section>
+        <section className="business-card"><div className="business-symbol"><img src="/brand/svg/trame-symbol-light.svg" alt="" /></div><div><span>ESPACE ACTIF</span><h2>{active.name}</h2><p>{active.slug} <span>·</span> {active.timezone}</p></div><b>{active.role === 'owner' ? 'PROPRIÉTAIRE' : active.role.toUpperCase()}</b></section>
         <div className="section-title"><div><span className="eyebrow">VOTRE ATELIER</span><h2>La suite du travail.</h2><p>Les prochains outils prendront place ici.</p></div></div>
         <div className="module-list">
           <article className="module-row"><span className="module-index">01</span><div><h3>Bibliothèque de contenus</h3><p>Retrouver textes, images et vidéos au même endroit.</p></div><small>EN PRÉPARATION</small></article>

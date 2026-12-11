@@ -1,5 +1,19 @@
-const CACHE_NAME = 'status-app-shell-v2'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png', '/workspace-setup-photo.jpeg']
+const CACHE_NAME = 'trame-app-shell-v3'
+const APP_SHELL = [
+  '/',
+  '/manifest.webmanifest',
+  '/pwa-icon-192.png',
+  '/pwa-icon-512.png',
+  '/pwa-icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/favicon-16.png',
+  '/favicon-32.png',
+  '/brand/svg/trame-horizontal.svg',
+  '/brand/svg/trame-horizontal-light.svg',
+  '/brand/svg/trame-symbol.svg',
+  '/brand/svg/trame-symbol-light.svg',
+  '/workspace-setup-photo.jpeg',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

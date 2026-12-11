@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="300" viewBox="0 0 850 300"><defs><mask id="negative-spaceh" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+<rect x="0" y="0" width="400" height="400" fill="white"/>
+<path d="M184 128L216 160" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+<path d="M184 168L216 200" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+<path d="M184 208L216 240" stroke="black" stroke-width="35" stroke-linecap="butt"/>
+</mask></defs><g transform="translate(45 45) scale(.52)"><g mask="url(#negative-spaceh)" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+<path d="M48 72H160L232 144L164 212V332" stroke="#FFFFFF" stroke-width="25"/>
+<path d="M48 112H148L220 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M48 152H136L208 224V332" stroke="#C4D51A" stroke-width="25"/>
+<path d="M352 72H240L168 144L236 212V332" stroke="#FFFFFF" stroke-width="25"/>
+<path d="M352 112H252L180 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M352 152H264L192 224V332" stroke="#C4D51A" stroke-width="25"/>
+<!-- foreground strands restore the intended over/under hierarchy -->
+<path d="M48 112H148L220 184V332" stroke="#13A46C" stroke-width="25"/>
+<path d="M352 152H264L192 224V332" stroke="#C4D51A" stroke-width="25"/>
+</g></g><path d="M0 0H54V12H34V76H20V12H0Z" transform="translate(330.0 155) scale(0.82)" fill="#FFFFFF"/><path d="M0 0H30Q54 0 54 22Q54 37 40 41L56 76H40L25 44H14V76H0ZM14 12V32H29Q40 32 40 22Q40 12 29 12Z" transform="translate(385.76 155) scale(0.82)" fill="#FFFFFF"/><path d="M0 76L20 0H35L55 76H41L37 60H18L14 76ZM21 48H34L28 20Z" transform="translate(441.52 155) scale(0.82)" fill="#FFFFFF"/><path d="M0 76V0H15L27 28L39 0H54V76H41V22L31 48H23L13 22V76Z" transform="translate(497.28 155) scale(0.82)" fill="#FFFFFF"/><path d="M0 0H54V12H14V31H48V43H14V64H54V76H0Z" transform="translate(553.04 155) scale(0.82)" fill="#FFFFFF"/></svg>

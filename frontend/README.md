@@ -1,4 +1,4 @@
-# Status — application client
+# TRAME — application client
 
 Client React / TypeScript pour WhatsApp Status Automation. Le frontend est une Progressive Web App (PWA) installable, pas encore une application native distribuée sur un store.
 

@@ -960,8 +960,17 @@ button:disabled { cursor: wait; opacity: .58; }
   .workspace-setup-content { padding: 25px 20px 32px; }
 }
 
-/* Until the product name and final mark are approved, show no invented wordmark. */
-.brand-mark-only .brand-word,
-.brand-mark-only .brand-slash,
-.brand-mark-only .brand-caption { display: none; }
-.brand-mark-only .mark { width: 34px; height: 34px; }
+/* TRAME identity assets: horizontal lockups on light and dark surfaces. */
+.brand-logo { align-items: center; }
+.brand-logo img { display: block; width: 138px; max-width: 100%; height: auto; }
+.side-panel .brand-logo img { width: 138px; }
+.auth-brand { display: flex; width: 150px; margin-bottom: 28px; }
+.auth-brand img { width: 150px; }
+.workspace-setup-brand { display: flex; width: 142px; margin-bottom: 19px; }
+.workspace-setup-brand img { width: 142px; }
+.business-symbol { overflow: hidden; }
+.business-symbol img { display: block; width: 100%; height: 100%; padding: 3px; object-fit: contain; }
+@media (max-width: 520px) {
+  .auth-brand { width: 132px; margin-bottom: 22px; }
+  .auth-brand img { width: 132px; }
+}
