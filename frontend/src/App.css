@@ -705,16 +705,6 @@ button:disabled { cursor: wait; opacity: .58; }
   color: #242820;
   background: #f4f1e9;
 }
-.workspace-setup-header {
-  height: 70px;
-  padding: 0 5vw;
-  border-bottom: 1px solid #d9d5ca;
-  background: #fff;
-}
-.workspace-setup-header .text-button {
-  color: #62675d;
-  font-size: 12px;
-}
 .workspace-setup-main {
   width: min(1180px, calc(100% - 56px));
   margin: 38px auto 60px;
@@ -938,10 +928,6 @@ button:disabled { cursor: wait; opacity: .58; }
   }
 }
 @media (max-width: 500px) {
-  .workspace-setup-header {
-    height: 60px;
-    padding: 0 18px;
-  }
   .workspace-setup-main {
     width: 100%;
     margin: 0 auto;
@@ -973,3 +959,9 @@ button:disabled { cursor: wait; opacity: .58; }
   }
   .workspace-setup-content { padding: 25px 20px 32px; }
 }
+
+/* Until the product name and final mark are approved, show no invented wordmark. */
+.brand-mark-only .brand-word,
+.brand-mark-only .brand-slash,
+.brand-mark-only .brand-caption { display: none; }
+.brand-mark-only .mark { width: 34px; height: 34px; }

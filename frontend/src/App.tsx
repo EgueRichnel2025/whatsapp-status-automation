@@ -124,7 +124,7 @@ function Mark() {
 }
 
 function Brand() {
-  return <div className="brand"><Mark /><span className="brand-word">STATUS</span><span className="brand-slash">/</span><span className="brand-caption">STUDIO</span></div>
+  return <div className="brand brand-mark-only" aria-label="Symbole provisoire — nom de marque à définir"><Mark /></div>
 }
 
 function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) => void }) {
@@ -260,17 +260,15 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (session: Session) =
           </button>
         </div>
         <div className="auth-glass-footer">
-          <span>STATUS / STUDIO</span>
           <InstallButton />
         </div>
       </section>
     </main>
   )
 }
-function WorkspaceSetup({ session, onCreated, onSignOut }: {
+function WorkspaceSetup({ session, onCreated }: {
   session: Session
   onCreated: (tenant: Tenant) => void
-  onSignOut: () => void
 }) {
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -294,11 +292,6 @@ function WorkspaceSetup({ session, onCreated, onSignOut }: {
 
   return (
     <div className="workspace-setup-shell">
-      <header className="app-header workspace-setup-header">
-        <Brand />
-        <button className="text-button" onClick={onSignOut}>Se déconnecter</button>
-      </header>
-
       <main className="workspace-setup-main">
         <section className="workspace-setup-hero" aria-labelledby="workspace-setup-title">
           <img
@@ -521,7 +514,6 @@ function App() {
     return <WorkspaceSetup
       session={session}
       onCreated={tenant => setWorkspace({ ...currentWorkspace, tenants: [tenant] })}
-      onSignOut={() => void signOut()}
     />
   }
   return <Dashboard
