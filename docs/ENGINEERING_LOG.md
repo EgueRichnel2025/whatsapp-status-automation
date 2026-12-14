@@ -186,3 +186,12 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Vérification locale : `GET /health/live` retourne HTTP 200 ; `GET /health/ready` retourne HTTP 200 avec `database=reachable` ; Vite répond HTTP 200 sur `127.0.0.1:5173`.
 - Limite restante : les essais manuels complets dans le navigateur avec une session Supabase et des contenus réels (création, modification, recherche, navigation sur plusieurs pages et import/aperçu média) ne sont pas encore consignés. Les tests automatisés backend et le build ne remplacent pas ce parcours de bout en bout.
 - Commit de code : `3fd368e fix: paginate content library and validate uploads`, poussé sur `main`.
+
+## 2026-12-14 — Vérification de la session et limite du parcours navigateur
+
+- Démarrage de l'API locale avec l'environnement privé existant : `/health/live` HTTP 200 et `/health/ready` HTTP 200 avec `database=reachable`. Le frontend a été déplacé de `127.0.0.1:5173` vers son origine de session habituelle `127.0.0.1:4173` pour respecter le stockage Supabase existant.
+- Firefox a ouvert l'application sur cette origine. Les journaux FastAPI confirment `GET /v1/me` HTTP 200 et `GET /v1/tenants` HTTP 200 depuis le navigateur normal. Le libellé de rôle affiché dans le tableau de bord est `PROPRIÉTAIRE`.
+- Correction d'un faux positif de test : le tableau de bord contient déjà le texte « Bibliothèque de contenus » dans la liste des modules. Le premier script avait pris cette présence textuelle pour la preuve que la vue de bibliothèque était montée, alors que son sélecteur de navigation ne ciblait pas le bouton réel « 02 Contenus ». Ce résultat ne prouve donc pas l'ouverture de `ContentLibrary`.
+- La tentative suivante d'automatisation de la vue après authentification n'a pas été poursuivie, car elle nécessitait une manipulation directe de données de session privées. Aucune valeur de jeton n'a été affichée dans les journaux.
+- Aucun contenu ni média réel n'a été créé, modifié ou supprimé pendant cette session.
+- Conclusion vérifiée : la session et la synchronisation du compte/espace répondent correctement, et le compte dispose du rôle propriétaire. La validation manuelle de la vue `ContentLibrary` (recherche, filtres, pagination, édition, import et aperçu de médias) reste à effectuer dans Firefox.
