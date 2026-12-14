@@ -175,3 +175,14 @@ This log records dated implementation evidence, observed failures, fixes, and un
 - Kept semantic error feedback red through a separate `--danger` token so an error state is not mistaken for a brand accent.
 - Replaced legacy lime shades in dashboard/navigation details with the official `#C4D51A`, and aligned the dark dashboard surfaces with `#10271D`.
 - This is a styling-only adjustment: no page structure, authentication, database or API behavior was changed.
+
+## 2026-12-14 — Pagination de la bibliothèque et contrôle de taille des médias
+
+- Audit de la bibliothèque : le frontend récupérait au maximum 100 contenus puis filtrait les statuts en mémoire. Au-delà de 100 éléments, les contenus supplémentaires n'étaient pas accessibles dans l'interface, même si le total affiché était supérieur.
+- Correction : la requête de la galerie utilise maintenant le filtre de statut côté API, une taille de page de 24 éléments et l'offset correspondant. Les compteurs « Brouillons / Prêts / Archivés » restent calculés séparément sur l'ensemble des résultats de la recherche. Ajout des contrôles « Précédent / Suivant » et adaptation mobile.
+- Correction du formulaire média : un fichier de plus de 25 Mio est refusé dès sa sélection dans le navigateur, avec un message explicite et sans tentative d'envoi. Le contrôle serveur de 25 Mio reste la protection de référence.
+- Validation après modification : 53 tests backend réussis ; Ruff check réussi ; Ruff format check confirme 16 fichiers formatés ; Oxlint réussi (0 avertissement, 0 erreur) ; build TypeScript/Vite réussi (64 modules transformés) ; `git diff --check` réussi.
+- Deux avertissements de dépendances restent visibles lors de pytest : dépréciation de `opentelemetry._logs` dans FastAPI Telemetry et de l'usage de `httpx` avec `starlette.testclient`. Ils n'affectent pas le résultat des 53 tests.
+- Vérification locale : `GET /health/live` retourne HTTP 200 ; `GET /health/ready` retourne HTTP 200 avec `database=reachable` ; Vite répond HTTP 200 sur `127.0.0.1:5173`.
+- Limite restante : les essais manuels complets dans le navigateur avec une session Supabase et des contenus réels (création, modification, recherche, navigation sur plusieurs pages et import/aperçu média) ne sont pas encore consignés. Les tests automatisés backend et le build ne remplacent pas ce parcours de bout en bout.
+- Commit de code : `3fd368e fix: paginate content library and validate uploads`, poussé sur `main`.
