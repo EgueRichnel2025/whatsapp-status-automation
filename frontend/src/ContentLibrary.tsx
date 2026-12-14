@@ -22,6 +22,8 @@ const FILTERS: { value: Filter; label: string }[] = [
 ]
 
 const TONES = ['forest', 'lime', 'sage', 'deep']
+const PAGE_SIZE = 24
+const MAX_MEDIA_UPLOAD_BYTES = 25 * 1024 * 1024
 
 function readableError(error: unknown) {
   if (error instanceof ProductAPIError) return error.message
@@ -103,6 +105,8 @@ export function ContentLibrary({
 }) {
   const [items, setItems] = useState<ContentItem[]>([])
   const [total, setTotal] = useState(0)
+  const [filteredTotal, setFilteredTotal] = useState(0)
+  const [page, setPage] = useState(0)
   const [counts, setCounts] = useState<Record<ContentStatus, number>>({ draft: 0, active: 0, archived: 0 })
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
@@ -114,6 +118,7 @@ export function ContentLibrary({
   const [title, setTitle] = useState('')
   const [textBody, setTextBody] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [fileError, setFileError] = useState('')
   const [status, setStatus] = useState<ContentStatus>('draft')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -124,15 +129,21 @@ export function ContentLibrary({
       setLoading(true)
       setError('')
       void Promise.all([
-        listTenantContents(session, tenantId, { q: query, limit: 100 }),
+        listTenantContents(session, tenantId, {
+          status: filter === 'all' ? undefined : filter,
+          q: query,
+          limit: PAGE_SIZE,
+          offset: page * PAGE_SIZE,
+        }),
         listTenantContents(session, tenantId, { status: 'draft', q: query, limit: 1 }),
         listTenantContents(session, tenantId, { status: 'active', q: query, limit: 1 }),
         listTenantContents(session, tenantId, { status: 'archived', q: query, limit: 1 }),
       ])
-        .then(([all, drafts, ready, archived]) => {
+        .then(([current, drafts, ready, archived]) => {
           if (cancelled) return
-          setItems(all.items)
-          setTotal(all.total)
+          setItems(current.items)
+          setFilteredTotal(current.total)
+          setTotal(drafts.total + ready.total + archived.total)
           setCounts({ draft: drafts.total, active: ready.total, archived: archived.total })
         })
         .catch(cause => {
@@ -147,13 +158,14 @@ export function ContentLibrary({
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [session, tenantId, query, reload])
+  }, [session, tenantId, query, filter, page, reload])
 
   function openNew() {
     setEditing(null)
     setTitle('')
     setTextBody('')
     setSelectedFile(null)
+    setFileError('')
     setStatus('draft')
     setSaveError('')
     setModalOpen(true)
@@ -164,6 +176,7 @@ export function ContentLibrary({
     setTitle(item.title)
     setTextBody(item.text_body)
     setSelectedFile(null)
+    setFileError('')
     setStatus(item.status)
     setSaveError('')
     setModalOpen(true)
@@ -174,6 +187,7 @@ export function ContentLibrary({
     setModalOpen(false)
     setEditing(null)
     setSelectedFile(null)
+    setFileError('')
   }
 
   async function saveContent(event: FormEvent<HTMLFormElement>) {
@@ -204,6 +218,8 @@ export function ContentLibrary({
       setModalOpen(false)
       setEditing(null)
       setSelectedFile(null)
+      setFileError('')
+      setPage(0)
       setReload(value => value + 1)
     } catch (cause) {
       setSaveError(readableError(cause))
@@ -212,7 +228,7 @@ export function ContentLibrary({
     }
   }
 
-  const visibleItems = filter === 'all' ? items : items.filter(item => item.status === filter)
+  const pageCount = Math.ceil(filteredTotal / PAGE_SIZE)
 
   return (
     <div className="library-page">
@@ -235,7 +251,10 @@ export function ContentLibrary({
           <input
             type="search"
             value={query}
-            onChange={event => setQuery(event.target.value)}
+            onChange={event => {
+              setQuery(event.target.value)
+              setPage(0)
+            }}
             placeholder="Rechercher un contenu…"
             aria-label="Rechercher un contenu"
           />
@@ -246,7 +265,10 @@ export function ContentLibrary({
               className={filter === option.value ? 'library-filter active' : 'library-filter'}
               key={option.value}
               type="button"
-              onClick={() => setFilter(option.value)}
+              onClick={() => {
+                setFilter(option.value)
+                setPage(0)
+              }}
               aria-pressed={filter === option.value}
             >
               {option.label}
@@ -274,7 +296,7 @@ export function ContentLibrary({
 
       {loading ? (
         <div className="library-state" role="status">Chargement de votre bibliothèque…</div>
-      ) : !error && visibleItems.length === 0 ? (
+      ) : !error && items.length === 0 ? (
         <div className="library-empty">
           <span className="library-empty-mark" aria-hidden="true">T</span>
           <h2>{query || filter !== 'all' ? 'Aucun résultat.' : 'Votre bibliothèque commence ici.'}</h2>
@@ -289,7 +311,7 @@ export function ContentLibrary({
         </div>
       ) : (
         <section className="library-grid" aria-label="Contenus enregistrés">
-          {visibleItems.map((item, index) => (
+          {items.map((item, index) => (
             <article className="library-card" key={item.content_id}>
               <button
                 className={'library-poster ' + TONES[index % TONES.length] + (item.media_asset_id ? ' has-media' : '')}
@@ -325,6 +347,22 @@ export function ContentLibrary({
             </article>
           ))}
         </section>
+      )}
+
+      {!loading && !error && pageCount > 1 && (
+        <nav className="library-pagination" aria-label="Pagination des contenus">
+          <span>
+            {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filteredTotal)} sur {filteredTotal}
+          </span>
+          <div>
+            <button type="button" onClick={() => setPage(value => Math.max(0, value - 1))} disabled={page === 0}>
+              Précédent
+            </button>
+            <button type="button" onClick={() => setPage(value => Math.min(pageCount - 1, value + 1))} disabled={page >= pageCount - 1}>
+              Suivant
+            </button>
+          </div>
+        </nav>
       )}
 
       <div className="library-footnote">
@@ -381,14 +419,28 @@ export function ContentLibrary({
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
-                    onChange={event => setSelectedFile(event.target.files?.[0] ?? null)}
+                    onChange={event => {
+                      const file = event.currentTarget.files?.[0] ?? null
+                      if (file && file.size > MAX_MEDIA_UPLOAD_BYTES) {
+                        event.currentTarget.value = ''
+                        setSelectedFile(null)
+                        setFileError('Ce fichier dépasse la limite de 25 Mio. Choisissez un fichier plus léger.')
+                        return
+                      }
+                      setSelectedFile(file)
+                      setFileError('')
+                    }}
                   />
                   <small>JPEG, PNG, WebP, GIF, MP4 ou MOV · 25 Mio maximum.</small>
+                  {fileError && <small className="library-file-error" role="alert">{fileError}</small>}
                   {selectedFile && (
                     <span className="library-selected-file">
                       {selectedFile.name} · {(selectedFile.size / (1024 * 1024)).toFixed(1)} Mio
-                      <button type="button" onClick={() => setSelectedFile(null)}
-                        aria-label="Retirer le fichier sélectionné">Retirer</button>
+                      <button type="button" onClick={event => {
+                        setSelectedFile(null)
+                        const input = event.currentTarget.closest('label')?.querySelector<HTMLInputElement>('input[type="file"]')
+                        if (input) input.value = ''
+                      }} aria-label="Retirer le fichier sélectionné">Retirer</button>
                     </span>
                   )}
                 </label>
@@ -407,7 +459,7 @@ export function ContentLibrary({
               <div className="library-modal-actions">
                 <button className="library-secondary" type="button" onClick={closeModal} disabled={saving}>{canEdit ? 'Annuler' : 'Fermer'}</button>
                 {canEdit && (
-                  <button className="library-primary" type="submit" disabled={saving || !title.trim() || (!textBody.trim() && !selectedFile && !editing?.media_asset_id)}>
+                  <button className="library-primary" type="submit" disabled={saving || Boolean(fileError) || !title.trim() || (!textBody.trim() && !selectedFile && !editing?.media_asset_id)}>
                     {saving ? 'Enregistrement…' : editing ? 'Enregistrer les modifications' : 'Créer le brouillon'}
                     <span aria-hidden="true">→</span>
                   </button>
